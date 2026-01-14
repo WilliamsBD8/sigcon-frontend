@@ -1,0 +1,163 @@
+/* Importar todos los tokens */
+@import '../tokens/colors.css';
+@import '../tokens/typhography.css';
+@import '../tokens/spacing.css';
+
+/* ========================================
+   ESTILOS BASE DEL BODY
+   ======================================== */
+body {
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body);
+  
+  background-color: var(--color-bg-container);
+  color: var(--color-text-primary);
+  
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   CLASES UTILITARIAS DE TIPOGRAFÍA
+   ======================================== */
+
+/* Headings H1 */
+.h1,
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-h1);
+  line-height: var(--line-height-h1);
+  margin: 0;
+}
+
+.h1-bold {
+  font-size: var(--font-size-h1-bold);
+  font-weight: var(--font-weight-h1-bold);
+  line-height: var(--line-height-h1-bold);
+}
+
+/* Headings H2 */
+.h2,
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-h2);
+  line-height: var(--line-height-h2);
+  margin: 0;
+}
+
+.h2-bold {
+  font-size: var(--font-size-h2-bold);
+  font-weight: var(--font-weight-h2-bold);
+  line-height: var(--line-height-h2-bold);
+}
+
+/* Headings H3 */
+.h3,
+h3 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-h3);
+  line-height: var(--line-height-h3);
+  margin: 0;
+}
+
+.h3-bold {
+  font-size: var(--font-size-h3-bold);
+  font-weight: var(--font-weight-h3-bold);
+  line-height: var(--line-height-h3-bold);
+}
+
+/* Headings H4 */
+.h4,
+h4 {
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-h4);
+  line-height: var(--line-height-h4);
+  margin: 0;
+}
+
+.h4-bold {
+  font-size: var(--font-size-h4-bold);
+  font-weight: var(--font-weight-h4-bold);
+  line-height: var(--line-height-h4-bold);
+}
+
+/* Headings H5 */
+.h5,
+h5 {
+  font-size: var(--font-size-h5);
+  font-weight: var(--font-weight-h5);
+  line-height: var(--line-height-h5);
+  margin: 0;
+}
+
+.h5-bold {
+  font-size: var(--font-size-h5-bold);
+  font-weight: var(--font-weight-h5-bold);
+  line-height: var(--line-height-h5-bold);
+}
+
+/* Title 1 */
+.title1 {
+  font-size: var(--font-size-title1);
+  font-weight: var(--font-weight-title1);
+  line-height: var(--line-height-title1);
+}
+
+.title1-bold {
+  font-size: var(--font-size-title1-bold);
+  font-weight: var(--font-weight-title1-bold);
+  line-height: var(--line-height-title1-bold);
+}
+
+/* Title 2 */
+.title2 {
+  font-size: var(--font-size-title2);
+  font-weight: var(--font-weight-title2);
+  line-height: var(--line-height-title2);
+}
+
+.title2-bold {
+  font-size: var(--font-size-title2-bold);
+  font-weight: var(--font-weight-title2-bold);
+  line-height: var(--line-height-title2-bold);
+}
+
+/* Body */
+.body {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body);
+}
+
+.body-bold {
+  font-size: var(--font-size-body-bold);
+  font-weight: var(--font-weight-body-bold);
+  line-height: var(--line-height-body-bold);
+}
+
+/* Caption */
+.caption {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-caption);
+  line-height: var(--line-height-caption);
+}
+
+.caption-bold {
+  font-size: var(--font-size-caption-bold);
+  font-weight: var(--font-weight-caption-bold);
+  line-height: var(--line-height-caption-bold);
+}
+
+/* ========================================
+   TRANSICIONES SUAVES
+   ======================================== */
+* {
+  transition: background-color 0.2s ease,
+              border-color 0.2s ease,
+              color 0.2s ease,
+              opacity 0.2s ease,
+              transform 0.2s ease;
+}

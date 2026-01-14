@@ -1,0 +1,114 @@
+/* ========================================
+   LOGIN PAGE - Estilos específicos
+   ======================================== */
+
+/* ===== LAYOUT PRINCIPAL ===== */
+.auth-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-container);
+}
+
+/* ===== HEADER ===== */
+.auth-header {
+  width: 100%;
+  height: 72px;
+  
+  display: flex;
+  align-items: center;
+  
+  background-color: var(--color-bg-default);
+  border-bottom: 1px solid var(--color-border-default);
+  
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* ===== MAIN CONTENT AREA ===== */
+.auth-main {
+  flex: 1;
+  
+  display: flex;
+  flex-direction: column; /* Cambiado para permitir error abajo */
+  justify-content: center;
+  align-items: center;
+  
+  padding: var(--space-6);
+  gap: var(--space-6); /* Espacio entre formulario y error */
+}
+
+/* ===== LOGIN FORM CARD ===== */
+.login-form {
+  background-color: var(--color-bg-default);
+  
+  width: 100%;
+  max-width: 400px;
+  
+  padding: var(--space-10);
+  border-radius: var(--radius-lg);
+  
+  box-shadow: var(--shadow-lg);
+}
+
+/* ===== TÍTULO DEL FORMULARIO ===== */
+.login-form-title {
+  font-size: var(--font-size-title1);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-title1);
+  
+  text-align: center;
+  color: var(--color-text-primary);
+  
+  margin: 0 0 var(--space-6) 0;
+}
+
+/* ===== CONTAINER DE ERROR FUERA DE LA TARJETA ===== */
+.login-error-container {
+  width: 100%;
+  max-width: 1200px; /* Ancho completo según mockup */
+  padding: 0 var(--space-6);
+  
+  position: fixed; /* Fijo en la parte inferior */
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  
+  z-index: 1000;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 640px) {
+  .auth-main {
+    padding: var(--space-4);
+  }
+  
+  .login-form {
+    padding: var(--space-6);
+    max-width: 100%;
+  }
+  
+  .auth-header-content {
+    padding: 0 var(--space-4);
+  }
+  
+  .login-error-container {
+    padding: 0 var(--space-4);
+  }
+}
+
+@media (max-width: 380px) {
+  .login-form {
+    padding: var(--space-5);
+  }
+  
+  .login-form-title {
+    font-size: var(--font-size-title2);
+  }
+}
+
+/* ===== ESTADOS DE HOVER Y FOCUS ===== */
+.login-form:focus-within {
+  box-shadow: var(--shadow-xl);
+}

@@ -1,0 +1,57 @@
+:root {
+  /* ========================================
+     BACKGROUND COLORS
+     ======================================== */
+  --color-bg-default: #FFFFFF;           /* Default page background */
+  --color-bg-container: #f4f4f4;         /* Primary container background; Secondary page background */
+
+  /* ========================================
+     BORDER COLORS
+     ======================================== */
+  --color-border-default: #e0e0e0;       /* Subtle border; Tertiary background color "Light" variant elements */
+  --color-border-darker: #8d8d8d;        /* Element medium contrast; Medium contrast border */
+
+  /* ========================================
+     TEXT COLORS
+     ======================================== */
+  --color-text-primary: #000000;         /* Text/highlight/icons/headings */
+  --color-text-tertiary: #6f6f6f;        /* Tertiary text; Help text */
+  --color-text-placeholder: #a8a8a8;     /* Placeholder text */
+
+  /* ========================================
+     ACCENT COLORS
+     ======================================== */
+  --color-accent-primary: #8BB3E8;       /* Primary accent */
+  --color-accent-lighter: #D7E8FF;       /* Lighter accent variant */
+  --color-accent-darker: #C6CAFFSubtle;  /* Darker accent variant */
+
+  /* ========================================
+     STATE COLORS - GREEN (Success/Positive)
+     ======================================== */
+  --color-success: #30D498;              /* Positive/success */
+  --color-success-darker: #30D498;       /* Darker success variant */
+
+  /* ========================================
+     STATE COLORS - RED (Error/Negative)
+     ======================================== */
+  --color-error: #F46C63;                /* Negative/error */
+  --color-error-darker: #F46C63;         /* Darker error variant */
+
+  /* ========================================
+     STATE COLORS - YELLOW (Warning)
+     ======================================== */
+  --color-warning: #FFC700;              /* Warning */
+  --color-warning-darker: #FFC700;       /* Darker warning variant */
+
+  /* ========================================
+     ADDITIONAL UTILITY COLORS
+     ======================================== */
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+  
+  /* Shadows (útiles para cards y modales) */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+}

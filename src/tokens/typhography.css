@@ -1,0 +1,116 @@
+:root {
+  /* ========================================
+     FONT FAMILY
+     ======================================== */
+  --font-family-base: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* ========================================
+     FONT WEIGHTS
+     ======================================== */
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+
+  /* ========================================
+     LINE HEIGHT
+     ======================================== */
+  --line-height-base: 140%;              /* 1.4 - usado en todos los textos */
+
+  /* ========================================
+     HEADINGS - H1
+     ======================================== */
+  --font-size-h1: 48px;
+  --font-weight-h1: var(--font-weight-regular);
+  --line-height-h1: var(--line-height-base);
+
+  --font-size-h1-bold: 48px;
+  --font-weight-h1-bold: var(--font-weight-bold);
+  --line-height-h1-bold: var(--line-height-base);
+
+  /* ========================================
+     HEADINGS - H2
+     ======================================== */
+  --font-size-h2: 40px;
+  --font-weight-h2: var(--font-weight-regular);
+  --line-height-h2: var(--line-height-base);
+
+  --font-size-h2-bold: 40px;
+  --font-weight-h2-bold: var(--font-weight-bold);
+  --line-height-h2-bold: var(--line-height-base);
+
+  /* ========================================
+     HEADINGS - H3
+     ======================================== */
+  --font-size-h3: 33px;
+  --font-weight-h3: var(--font-weight-regular);
+  --line-height-h3: var(--line-height-base);
+
+  --font-size-h3-bold: 33px;
+  --font-weight-h3-bold: var(--font-weight-bold);
+  --line-height-h3-bold: var(--line-height-base);
+
+  /* ========================================
+     HEADINGS - H4
+     ======================================== */
+  --font-size-h4: 28px;
+  --font-weight-h4: var(--font-weight-regular);
+  --line-height-h4: var(--line-height-base);
+
+  --font-size-h4-bold: 28px;
+  --font-weight-h4-bold: var(--font-weight-bold);
+  --line-height-h4-bold: var(--line-height-base);
+
+  /* ========================================
+     HEADINGS - H5
+     ======================================== */
+  --font-size-h5: 23px;
+  --font-weight-h5: var(--font-weight-regular);
+  --line-height-h5: var(--line-height-base);
+
+  --font-size-h5-bold: 23px;
+  --font-weight-h5-bold: var(--font-weight-bold);
+  --line-height-h5-bold: var(--line-height-base);
+
+  /* ========================================
+     TITLE 1
+     ======================================== */
+  --font-size-title1: 19px;
+  --font-weight-title1: var(--font-weight-regular);
+  --line-height-title1: var(--line-height-base);
+
+  --font-size-title1-bold: 19px;
+  --font-weight-title1-bold: var(--font-weight-bold);
+  --line-height-title1-bold: var(--line-height-base);
+
+  /* ========================================
+     TITLE 2
+     ======================================== */
+  --font-size-title2: 16px;
+  --font-weight-title2: var(--font-weight-regular);
+  --line-height-title2: var(--line-height-base);
+
+  --font-size-title2-bold: 16px;
+  --font-weight-title2-bold: var(--font-weight-bold);
+  --line-height-title2-bold: var(--line-height-base);
+
+  /* ========================================
+     BODY TEXT
+     ======================================== */
+  --font-size-body: 13px;
+  --font-weight-body: var(--font-weight-regular);
+  --line-height-body: var(--line-height-base);
+
+  --font-size-body-bold: 13px;
+  --font-weight-body-bold: var(--font-weight-bold);
+  --line-height-body-bold: var(--line-height-base);
+
+  /* ========================================
+     CAPTION TEXT (smallest)
+     ======================================== */
+  --font-size-caption: 11px;
+  --font-weight-caption: var(--font-weight-regular);
+  --line-height-caption: var(--line-height-base);
+
+  --font-size-caption-bold: 11px;
+  --font-weight-caption-bold: var(--font-weight-bold);
+  --line-height-caption-bold: var(--line-height-base);
+}

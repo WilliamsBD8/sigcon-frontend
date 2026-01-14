@@ -1,0 +1,24 @@
+/* ========================================
+   DASHBOARD / HOME PAGE
+   ======================================== */
+
+/* Estilos específicos de la página principal */
+.dashboard-content {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dashboard-content {
+    padding: var(--space-4);
+  }
+  
+  .welcome-card {
+    padding: var(--space-5);
+  }
+  
+  .welcome-title {
+    font-size: var(--font-size-title1);
+  }
+}

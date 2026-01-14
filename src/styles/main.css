@@ -1,0 +1,23 @@
+/* ========================================
+   SIGCON - MAIN STYLES
+   Importar en este orden específico
+   ======================================== */
+
+/* 1. TOKENS (Variables de diseño) */
+@import '../tokens//colors.css';
+@import '../tokens/typhography.css';
+@import '../tokens/spacing.css';
+
+/* 2. FOUNDATION (Reset y base) */
+@import '../foundation/reset.css';
+@import '../foundation/base.css';
+
+/* 3. COMPONENTS (Estilos de componentes) */
+@import './atoms.css';
+@import './molecules.css'; 
+@import './organisms.css'; 
+@import './templates.css'; 
+
+/* 4. PAGES (Estilos específicos de páginas) */
+@import './login.css';
+@import './dashboard.css'; 
