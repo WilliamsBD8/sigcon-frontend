@@ -15,6 +15,7 @@ import IndexCuentasContables from "../pages/list_accounts/cuentas-contables/inde
 
 // List Accounts
 import IndexDepreciationRules from "../pages/list_accounts/depreciation_rules/index";
+import IndexMonedas from "../pages/accountList/monedas/index";
 
 import PageMaintenance from "../pages/errors/page_maintenance";
 
@@ -46,7 +47,8 @@ export const COMPONENT_MAP = [
     { id: "CENTROS_COSTO", name: "Centros de Costo", component: IndexCentrosCosto },
     { id: "MENUSPERMISSIONS", name: "Permisos de Menú", component: MenuPermissionIndex },
     { id: "CUENTAS_CONTABLES", name: "Cuentas Contables", component: IndexCuentasContables },
-    { id: "DEPRECIATION_RULES", name: "Reglas de Depreciación", component: IndexDepreciationRules }
+    { id: "DEPRECIATION_RULES", name: "Reglas de Depreciación", component: IndexDepreciationRules },
+    { id: "MONEDAS", name: "Monedas", component: IndexMonedas },
 ]
 
 export const getMenu = async () => {
