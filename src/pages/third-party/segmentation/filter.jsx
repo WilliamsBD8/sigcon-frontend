@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-import AlertPage        from '../../../components/molecules/AlertPage';
-import InputModal       from '../../../components/molecules/InputModal';
+import AlertPage from '../../../components/molecules/AlertPage';
+import InputModal from '../../../components/molecules/InputModal';
 import InputSelectModal from '../../../components/molecules/inputSelectModal';
 
 import { fetchHelper } from '../../../utils/fetch';
@@ -16,11 +16,11 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
     const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
-        { regex: true, value: '', column: 'finalSegment:name'       },
+        { regex: true, value: '', column: 'finalSegment:name' },
         { regex: true, value: '', column: 'segmentationSource:name' },
     ]);
 
-    const [loading,      setLoading]      = useState(false);
+    const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
@@ -31,7 +31,7 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
         });
     }, [filters]);
 
-    const getFilter    = (col) => filters.find(f => f.column === col);
+    const getFilter = (col) => filters.find(f => f.column === col);
     const updateFilter = (col, key, val) =>
         setFilters(prev => prev.map(f => f.column === col ? { ...f, [key]: val } : f));
 
@@ -194,7 +194,7 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
                                 setClientId('');
                                 setFilterErrors({});
                                 setFilters([
-                                    { regex: true, value: '', column: 'finalSegment:name'       },
+                                    { regex: true, value: '', column: 'finalSegment:name' },
                                     { regex: true, value: '', column: 'segmentationSource:name' },
                                 ]);
                                 const t = getTable();
