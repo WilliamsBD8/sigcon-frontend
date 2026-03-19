@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
+import { validateFilterInput } from "../../../utils/functions";
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
 const THIRD_PARTY_STATUSES = [
@@ -27,6 +28,7 @@ const PERSON_TYPES = [
 const FilterThirdParty = ({ filterRef, filterInstance, dataTableRef }) => {
 
     const getTable = () => dataTableRef?.current?.table();
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         { regex: true, value: '', column: 'nit:name' },
@@ -93,9 +95,12 @@ const FilterThirdParty = ({ filterRef, filterInstance, dataTableRef }) => {
                                             id="tp_filter_nit"
                                             label="NIT"
                                             value={getFilter('nit:name')?.value || ''}
-                                            onChange={(e) => updateFilter('nit:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'nit:name': '' }));
+                                            updateFilter('nit:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por NIT"
-                                            error=""
+                                            error={filterErrors['nit:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -123,9 +128,12 @@ const FilterThirdParty = ({ filterRef, filterInstance, dataTableRef }) => {
                                             id="tp_filter_businessName"
                                             label="Razón Social"
                                             value={getFilter('businessName:name')?.value || ''}
-                                            onChange={(e) => updateFilter('businessName:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'businessName:name': '' }));
+                                            updateFilter('businessName:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por razón social"
-                                            error=""
+                                            error={filterErrors['businessName:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -237,9 +245,12 @@ const FilterThirdParty = ({ filterRef, filterInstance, dataTableRef }) => {
                                             id="tp_filter_city"
                                             label="Ciudad"
                                             value={getFilter('city:name')?.value || ''}
-                                            onChange={(e) => updateFilter('city:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'city:name': '' }));
+                                            updateFilter('city:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por ciudad"
-                                            error=""
+                                            error={filterErrors['city:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -264,9 +275,12 @@ const FilterThirdParty = ({ filterRef, filterInstance, dataTableRef }) => {
                                             id="tp_filter_department"
                                             label="Departamento"
                                             value={getFilter('department:name')?.value || ''}
-                                            onChange={(e) => updateFilter('department:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'department:name': '' }));
+                                            updateFilter('department:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por departamento"
-                                            error=""
+                                            error={filterErrors['department:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -279,6 +293,18 @@ const FilterThirdParty = ({ filterRef, filterInstance, dataTableRef }) => {
                                 type="button"
                                 className="btn btn-primary"
                                 onClick={() => {
+                                    const textColumns = ['nit:name', 'businessName:name', 'city:name', 'department:name'];
+                                    const errors = {};
+                                    let hasError = false;
+                                    filters.filter(f => textColumns.includes(f.column)).forEach(f => {
+                                        const validation = validateFilterInput(f.value);
+                                        if (!validation.valid) {
+                                            errors[f.column] = validation.message;
+                                            hasError = true;
+                                        }
+                                    });
+                                    setFilterErrors(errors);
+                                    if (hasError) return;
                                     getTable().draw();
                                     filterInstance?.current?.hide();
                                 }}

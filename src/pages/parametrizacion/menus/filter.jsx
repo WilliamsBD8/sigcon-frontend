@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
+import { validateFilterInput } from "../../../utils/functions";
 
 const FilterMenu = ({ filterRef, filterInstance, dataTableRef, modules, parents, components }) => {
 
     const getTable = () => {
         return dataTableRef?.current?.table();
     };
+
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         {
@@ -85,13 +88,14 @@ const FilterMenu = ({ filterRef, filterInstance, dataTableRef, modules, parents,
                                             label="Nombre del menu"
                                             value={filters.find(filter => filter.column === 'label:name')?.value || ""}
                                             onChange={(e) => {
+                                                setFilterErrors(prev => ({ ...prev, 'label:name': '' }));
                                                 setFilters(prev => prev.map(filter => filter.column === 'label:name' ? {
                                                     ...filter,
                                                     value: e.target.value,
                                                 } : filter));
                                             }}
                                             placeholder="Buscar por nombre"
-                                            error=""
+                                            error={filterErrors['label:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -120,13 +124,14 @@ const FilterMenu = ({ filterRef, filterInstance, dataTableRef, modules, parents,
                                             label="URL del menu"
                                             value={filters.find(filter => filter.column === 'path:name')?.value || ""}
                                             onChange={(e) => {
+                                                setFilterErrors(prev => ({ ...prev, 'path:name': '' }));
                                                 setFilters(prev => prev.map(filter => filter.column === 'path:name' ? {
                                                     ...filter,
                                                     value: e.target.value,
                                                 } : filter));
                                             }}
                                             placeholder="Buscar por URL"
-                                            error=""
+                                            error={filterErrors['path:name'] || ''}
                                         />
                                     </div>
 
@@ -262,6 +267,18 @@ const FilterMenu = ({ filterRef, filterInstance, dataTableRef, modules, parents,
                                 type="button"
                                 className="btn btn-primary"
                                 onClick={() => {
+                                    const textColumns = ['label:name', 'path:name'];
+                                    const errors = {};
+                                    let hasError = false;
+                                    filters.filter(f => textColumns.includes(f.column)).forEach(f => {
+                                        const validation = validateFilterInput(f.value);
+                                        if (!validation.valid) {
+                                            errors[f.column] = validation.message;
+                                            hasError = true;
+                                        }
+                                    });
+                                    setFilterErrors(errors);
+                                    if (hasError) return;
                                     getTable().draw();
                                     filterInstance?.current?.hide();
                                 }}

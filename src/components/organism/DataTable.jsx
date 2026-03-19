@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { default_buttons } from "../../utils/dataTable";
 import { useSelector } from "react-redux";
 
-import { base_redirect_path, base_url } from "../../utils/functions";
+import { base_redirect_path, base_url, validateFilterInput } from "../../utils/functions";
 import { fetchHelper } from "../../utils/fetch";
 
 const DataTableReference = ({
@@ -31,6 +31,7 @@ const DataTableReference = ({
   lengthMenu = [10, 25, 50, 75, 100],
 }) => {
   const token = useSelector((state) => state.user.token);
+  const [filterError, setFilterError] = useState("");
 
   useEffect(() => {
     if (!tableRef?.current || !dataTableRef) return;
@@ -176,11 +177,20 @@ const DataTableReference = ({
 
   useEffect(() => {
     if (!dataTableRef?.current) return;
+    const validation = validateFilterInput(search.value);
+    if (!validation.valid) return;
+    setFilterError("");
     dataTableRef.current.table().search(search.value, search.checked, true);
   }, [search]);
 
   const handleFilter = () => {
     if (!dataTableRef?.current) return;
+    const validation = validateFilterInput(search.value);
+    if (!validation.valid) {
+      setFilterError(validation.message);
+      return;
+    }
+    setFilterError("");
     dataTableRef.current.table().columns().search("");
     dataTableRef.current
       .table()
@@ -191,65 +201,71 @@ const DataTableReference = ({
   return (
     <>
       {filtered && (
-        <div className="input-group">
-          <div className="input-group-text form-check mb-0">
+        <div className="mb-4">
+          <div className="input-group">
+            <div className="input-group-text form-check mb-0">
+              <input
+                checked={search.checked}
+                className="form-check-input m-auto"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                data-bs-original-title="Busqueda por coincidencia"
+                type="checkbox"
+                onChange={(e) => {
+                  setSearch({ ...search, checked: e.target.checked });
+                }}
+                disabled={!dataTableRef?.current}
+                aria-label="Buscar"
+              />
+            </div>
             <input
-              checked={search.checked}
-              className="form-check-input m-auto"
-              data-bs-toggle="tooltip"
-              data-bs-placement="top"
-              data-bs-original-title="Busqueda por coincidencia"
-              type="checkbox"
+              type="text"
+              className={`form-control ${filterError ? "is-invalid" : ""}`}
+              placeholder="Filtrar"
+              aria-label="Buscar"
+              disabled={!dataTableRef?.current}
+              value={search.value}
               onChange={(e) => {
-                setSearch({ ...search, checked: e.target.checked });
+                setFilterError("");
+                setSearch({ ...search, value: e.target.value });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  handleFilter();
+                }
+              }}
+            />
+            <button
+              className="btn btn-outline-danger"
+              type="button"
+              onClick={() => {
+                setSearch({ ...search, value: "" });
+                handleFilter();
               }}
               disabled={!dataTableRef?.current}
-              aria-label="Buscar"
-            />
+              data-bs-toggle="tooltip"
+              data-bs-placement="top"
+              data-bs-custom-class="tooltip-danger"
+              data-bs-original-title="Limpiar filtro"
+            >
+              <i className="ri-delete-back-line"></i>
+            </button>
+            <button
+              className="btn btn-outline-primary"
+              type="button"
+              onClick={handleFilter}
+              disabled={!dataTableRef?.current}
+              data-bs-toggle="tooltip"
+              data-bs-placement="top"
+              data-bs-custom-class="tooltip-primary"
+              data-bs-original-title="Filtrar"
+            >
+              <i className="ri-filter-3-fill"></i>
+            </button>
           </div>
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Filtrar"
-            aria-label="Buscar"
-            disabled={!dataTableRef?.current}
-            value={search.value}
-            onChange={(e) => {
-              setSearch({ ...search, value: e.target.value });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                handleFilter();
-              }
-            }}
-          />
-          <button
-            className="btn btn-outline-danger"
-            type="button"
-            onClick={() => {
-              setSearch({ ...search, value: "" });
-              handleFilter();
-            }}
-            disabled={!dataTableRef?.current}
-            data-bs-toggle="tooltip"
-            data-bs-placement="top"
-            data-bs-custom-class="tooltip-danger"
-            data-bs-original-title="Limpiar filtro"
-          >
-            <i className="ri-delete-back-line"></i>
-          </button>
-          <button
-            className="btn btn-outline-primary"
-            type="button"
-            onClick={handleFilter}
-            disabled={!dataTableRef?.current}
-            data-bs-toggle="tooltip"
-            data-bs-placement="top"
-            data-bs-custom-class="tooltip-primary"
-            data-bs-original-title="Filtrar"
-          >
-            <i className="ri-filter-3-fill"></i>
-          </button>
+          {filterError && (
+            <div className="text-danger mt-1 small">{filterError}</div>
+          )}
         </div>
       )}
       <table

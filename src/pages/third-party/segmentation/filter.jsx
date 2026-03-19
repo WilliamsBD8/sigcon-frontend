@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 
 import InputModal from '../../../components/molecules/InputModal';
 import InputSelectModal from '../../../components/molecules/inputSelectModal';
+import { validateFilterInput } from '../../../utils/functions';
 
 const FilterSegmentation = ({
     filterRef,
@@ -19,6 +20,7 @@ const FilterSegmentation = ({
     ];
 
     const [filters, setFilters] = useState(initialFilters);
+    const [filterErrors, setFilterErrors] = useState({});
 
     const getTable  = () => dataTableRef?.current;
     const getFilter = (col) => filters.find(f => f.column === col);
@@ -45,6 +47,13 @@ const FilterSegmentation = ({
     const handleFilter = () => {
         const table = getTable();
         if (!table) return;
+        const nameFilter = filters.find(f => f.column === 'clientName:name');
+        const validation = validateFilterInput(nameFilter?.value);
+        if (!validation.valid) {
+            setFilterErrors({ 'clientName:name': validation.message });
+            return;
+        }
+        setFilterErrors({});
         table.draw();
         filterInstance?.current?.hide();
     };
@@ -84,9 +93,13 @@ const FilterSegmentation = ({
                                     type="text"
                                     id="filter_ecl_clientName"
                                     label="Nombre del cliente"
-                                    value={getFilter('clientName:name')?.value || ''}
-                                    onChange={(e) => updateFilter('clientName:name', 'value', e.target.value)}
+                                value={getFilter('clientName:name')?.value || ''}
+                                    onChange={(e) => {
+                                        setFilterErrors(prev => ({ ...prev, 'clientName:name': '' }));
+                                        updateFilter('clientName:name', 'value', e.target.value);
+                                    }}
                                     placeholder="Buscar por nombre..."
+                                    error={filterErrors['clientName:name'] || ''}
                                 />
                             </div>
 

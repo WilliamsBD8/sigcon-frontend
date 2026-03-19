@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
+import { validateFilterInput } from "../../../utils/functions";
 
 const FilterModule = ({ filterRef, filterInstance, dataTableRef }) => {
 
     const getTable = () => {
         return dataTableRef?.current?.table();
     };
+
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         {
@@ -37,6 +40,18 @@ const FilterModule = ({ filterRef, filterInstance, dataTableRef }) => {
 
     const handleFilter = () => {
         if (!dataTableRef?.current) return;
+        const textColumns = ['name:name', 'url:name'];
+        const errors = {};
+        let hasError = false;
+        filters.filter(f => textColumns.includes(f.column)).forEach(f => {
+            const validation = validateFilterInput(f.value);
+            if (!validation.valid) {
+                errors[f.column] = validation.message;
+                hasError = true;
+            }
+        });
+        setFilterErrors(errors);
+        if (hasError) return;
         dataTableRef.current.table().draw();
         filterInstance.current.hide();
     }
@@ -82,13 +97,14 @@ const FilterModule = ({ filterRef, filterInstance, dataTableRef }) => {
                                         label="Nombre del módulo"
                                         value={filters.find(filter => filter.column === 'name:name')?.value || ""}
                                         onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'name:name': '' }));
                                             setFilters(prev => prev.map(filter => filter.column === 'name:name' ? {
                                                 ...filter,
                                                 value: e.target.value,
                                             } : filter));
                                         }}
                                         placeholder="Buscar por nombre"
-                                        error=""
+                                        error={filterErrors['name:name'] || ''}
                                     />
                                 </div>
                             </div>
@@ -120,13 +136,14 @@ const FilterModule = ({ filterRef, filterInstance, dataTableRef }) => {
                                         label="URL del módulo"
                                         value={filters.find(filter => filter.column === 'url:name')?.value || ""}
                                         onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'url:name': '' }));
                                             setFilters(prev => prev.map(filter => filter.column === 'url:name' ? {
                                                 ...filter,
                                                 value: e.target.value,
                                             } : filter));
                                         }}
                                         placeholder="Buscar por URL"
-                                        error=""
+                                        error={filterErrors['url:name'] || ''}
                                     />
                                 </div>
                             </div>

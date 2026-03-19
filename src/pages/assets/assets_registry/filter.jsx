@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
+import { validateFilterInput } from "../../../utils/functions";
 
 const FilterAssets = ({
   filterRef,
@@ -21,6 +22,7 @@ const FilterAssets = ({
     { regex: true, value: "", column: "supplier:name" },
     { regex: true, value: "", column: "status:name" },
   ]);
+  const [filterErrors, setFilterErrors] = useState({});
 
   const getFilter = (column) => {
     return filters.find((f) => f.column === column);
@@ -46,7 +48,13 @@ const FilterAssets = ({
   const applyFilters = () => {
     const table = getTable();
     if (!table) return;
-
+    const nameFilter = filters.find(f => f.column === 'name:name');
+    const validation = validateFilterInput(nameFilter?.value);
+    if (!validation.valid) {
+      setFilterErrors({ 'name:name': validation.message });
+      return;
+    }
+    setFilterErrors({});
     table.draw();
     filterInstance?.current?.hide();
   };
@@ -109,9 +117,11 @@ const FilterAssets = ({
                       label="Nombre del activo"
                       placeholder="Buscar activo"
                       value={getFilter("name:name")?.value || ""}
-                      onChange={(e) =>
-                        updateFilter("name:name", "value", e.target.value)
-                      }
+                      onChange={(e) => {
+                        setFilterErrors(prev => ({ ...prev, 'name:name': '' }));
+                        updateFilter("name:name", "value", e.target.value);
+                      }}
+                      error={filterErrors['name:name'] || ''}
                     />
                   </div>
                 </div>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import InputModal from '../../../components/molecules/InputModal';
 import InputSelectModal from '../../../components/molecules/inputSelectModal';
+import { validateFilterInput } from '../../../utils/functions';
 
 const FilterCentroCosto = ({ filterRef, filterInstance, dataTableRef }) => {
     const getTable = () => dataTableRef?.current;
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         { regex: true, value: '', column: 'code:name' },
@@ -51,11 +53,13 @@ const FilterCentroCosto = ({ filterRef, filterInstance, dataTableRef }) => {
                                         label="Código"
                                         value={filters.find((f) => f.column === 'code:name')?.value ?? ''}
                                         onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'code:name': '' }));
                                             setFilters((prev) =>
                                                 prev.map((f) => (f.column === 'code:name' ? { ...f, value: e.target.value } : f))
                                             );
                                         }}
                                         placeholder="Buscar por código"
+                                        error={filterErrors['code:name'] || ''}
                                     />
                                 </div>
                             </div>
@@ -83,11 +87,13 @@ const FilterCentroCosto = ({ filterRef, filterInstance, dataTableRef }) => {
                                         label="Nombre"
                                         value={filters.find((f) => f.column === 'name:name')?.value ?? ''}
                                         onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'name:name': '' }));
                                             setFilters((prev) =>
                                                 prev.map((f) => (f.column === 'name:name' ? { ...f, value: e.target.value } : f))
                                             );
                                         }}
                                         placeholder="Buscar por nombre"
+                                        error={filterErrors['name:name'] || ''}
                                     />
                                 </div>
                             </div>
@@ -137,6 +143,18 @@ const FilterCentroCosto = ({ filterRef, filterInstance, dataTableRef }) => {
                             type="button"
                             className="btn btn-primary"
                             onClick={() => {
+                                const textFilters = filters.filter(f => ['code:name', 'name:name'].includes(f.column));
+                                const errors = {};
+                                let hasError = false;
+                                textFilters.forEach(f => {
+                                    const validation = validateFilterInput(f.value);
+                                    if (!validation.valid) {
+                                        errors[f.column] = validation.message;
+                                        hasError = true;
+                                    }
+                                });
+                                setFilterErrors(errors);
+                                if (hasError) return;
                                 const t = getTable();
                                 if (t) t.draw();
                                 filterInstance?.current?.hide();
