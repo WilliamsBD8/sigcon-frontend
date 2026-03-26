@@ -288,7 +288,7 @@ const IndexBankBranches = () => {
         const url = base_url(API_BANKS_SEARCH);
         const response = await fetchHelper.post(
           url,
-          { draw: 1, start: 0, length: 1000 },
+          { length: -1 },
           {},
           0,
           false,
@@ -326,6 +326,11 @@ const IndexBankBranches = () => {
             .sort((a, b) => Number(a.id ?? 0) - Number(b.id ?? 0))
         : [];
       setData(normalized);
+
+      dataTableRef.current?.clear();
+      dataTableRef.current?.rows.add(normalized);
+      dataTableRef.current?.draw();
+
       setBranchesLoaded(true);
     } catch (error) {
       setData([]);
@@ -430,7 +435,7 @@ const IndexBankBranches = () => {
                   setAppliedFilters({ city: "", mainBranch: "" });
                 }}
                 placeholder="Seleccione un banco"
-                required
+                clearable={true}
               />
             </div>
           </div>
@@ -446,7 +451,7 @@ const IndexBankBranches = () => {
 
         <div className="card-datatable text-nowrap">
           <DataTableReference
-            url_api={["api", "v1", "bank-branches", "bank", selectedBankId || "0"]}
+              url_api={null}
             columns={columns}
             tableRef={tableRef}
             dataTableRef={dataTableRef}
