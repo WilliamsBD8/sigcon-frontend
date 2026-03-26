@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import InputModal from '../../../components/molecules/InputModal';
 import InputSelectModal from '../../../components/molecules/inputSelectModal';
+import { validateFilterInput } from '../../../utils/functions';
 
 const FilterPUC = ({ filterRef, filterInstance, dataTableRef, accountClasses, levels, accountNatures, accountStatuses }) => {
 
     const getTable = () => dataTableRef?.current?.table();
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         { regex: true, value: '', column: 'code:name' },
@@ -70,9 +72,12 @@ const FilterPUC = ({ filterRef, filterInstance, dataTableRef, accountClasses, le
                                             id="puc_filter_code"
                                             label="Código"
                                             value={getFilter('code:name')?.value || ''}
-                                            onChange={(e) => updateFilter('code:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'code:name': '' }));
+                                            updateFilter('code:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por código"
-                                            error=""
+                                            error={filterErrors['code:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -97,9 +102,12 @@ const FilterPUC = ({ filterRef, filterInstance, dataTableRef, accountClasses, le
                                             id="puc_filter_name"
                                             label="Nombre de la cuenta"
                                             value={getFilter('name:name')?.value || ''}
-                                            onChange={(e) => updateFilter('name:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'name:name': '' }));
+                                            updateFilter('name:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por nombre"
-                                            error=""
+                                            error={filterErrors['name:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -225,6 +233,18 @@ const FilterPUC = ({ filterRef, filterInstance, dataTableRef, accountClasses, le
                                 type="button"
                                 className="btn btn-primary"
                                 onClick={() => {
+                                    const textColumns = ['code:name', 'name:name'];
+                                    const errors = {};
+                                    let hasError = false;
+                                    filters.filter(f => textColumns.includes(f.column)).forEach(f => {
+                                        const validation = validateFilterInput(f.value);
+                                        if (!validation.valid) {
+                                            errors[f.column] = validation.message;
+                                            hasError = true;
+                                        }
+                                    });
+                                    setFilterErrors(errors);
+                                    if (hasError) return;
                                     getTable().draw();
                                     filterInstance?.current?.hide();
                                 }}

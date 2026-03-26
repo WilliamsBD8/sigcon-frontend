@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
-import { base_url } from "../../../utils/functions";
+import { base_url, validateFilterInput } from "../../../utils/functions";
 import { fetchHelper } from "../../../utils/fetch";
 
 // AccountFilterRequest fields — filters are applied server-side via POST /api/v1/accounting-accounts
@@ -28,6 +28,7 @@ const FilterCuentaContable = ({
     const [pucs, setPucs] = useState([]);
     const [currencies, setCurrencies] = useState([]);
     const [costCenters, setCostCenters] = useState([]);
+    const [filterErrors, setFilterErrors] = useState({});
 
     useEffect(() => {
         const dtBody = { length: -1, columns: [{data:'status', search: {value: 'ACTIVE', regex: false}}] };
@@ -121,9 +122,12 @@ const FilterCuentaContable = ({
                                         id="filter_custom_name"
                                         label="Nombre Personalizado"
                                         value={getFilter('customName:name')?.value || ''}
-                                        onChange={(e) => updateFilter('customName:name', 'value', e.target.value)}
+                                        onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'customName:name': '' }));
+                                            updateFilter('customName:name', 'value', e.target.value);
+                                        }}
                                         placeholder="Ej: Caja general"
-                                        error=""
+                                        error={filterErrors['customName:name'] || ''}
                                     />
                                 </div>
                             </div>
@@ -217,6 +221,13 @@ const FilterCuentaContable = ({
                             type="button"
                             className="btn btn-primary"
                             onClick={() => {
+                                const nameFilter = filters.find(f => f.column === 'customName:name');
+                                const validation = validateFilterInput(nameFilter?.value);
+                                if (!validation.valid) {
+                                    setFilterErrors({ 'customName:name': validation.message });
+                                    return;
+                                }
+                                setFilterErrors({});
                                 dataTableRef?.current?.ajax.reload();
                                 filterInstance?.current?.hide();
                             }}>

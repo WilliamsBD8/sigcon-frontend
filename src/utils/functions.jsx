@@ -111,3 +111,26 @@ export function equi(n){
 
     return lines;
 }
+
+/**
+ * Valida que un valor de filtro no contenga caracteres peligrosos o etiquetas HTML.
+ * @param {string} value - El valor a validar
+ * @returns {{ valid: boolean, message?: string }}
+ */
+export const validateFilterInput = (value) => {
+    if (!value || typeof value !== 'string') return { valid: true };
+    
+    const trimmed = value.trim();
+    if (trimmed.length === 0) return { valid: true };
+
+    // Detectar etiquetas HTML o caracteres peligrosos
+    const dangerousPattern = /[<>{};"']/;
+    if (dangerousPattern.test(trimmed)) {
+        return {
+            valid: false,
+            message: 'Filtro inválido, verifique los datos ingresados',
+        };
+    }
+
+    return { valid: true };
+};

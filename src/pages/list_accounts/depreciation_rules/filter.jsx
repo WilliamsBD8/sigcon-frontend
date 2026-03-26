@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
+import { validateFilterInput } from "../../../utils/functions";
 
 // ─── Constantes ────────────────────────────────────────────────────────────────
 const DEPRECIATION_TYPES = [
@@ -20,6 +21,7 @@ const RULE_STATUSES = [
 const FilterDepreciationRule = ({ filterRef, filterInstance, dataTableRef }) => {
 
     const getTable = () => dataTableRef?.current?.table();
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         { regex: true, value: '', column: 'name:name' },
@@ -84,9 +86,12 @@ const FilterDepreciationRule = ({ filterRef, filterInstance, dataTableRef }) => 
                                             id="dr_filter_name"
                                             label="Nombre de la regla"
                                             value={getFilter('name:name')?.value || ''}
-                                            onChange={(e) => updateFilter('name:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'name:name': '' }));
+                                            updateFilter('name:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por nombre"
-                                            error=""
+                                            error={filterErrors['name:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -143,9 +148,12 @@ const FilterDepreciationRule = ({ filterRef, filterInstance, dataTableRef }) => 
                                             id="dr_filter_accountName"
                                             label="Cuenta contable"
                                             value={getFilter('accountName:name')?.value || ''}
-                                            onChange={(e) => updateFilter('accountName:name', 'value', e.target.value)}
+                                            onChange={(e) => {
+                                            setFilterErrors(prev => ({ ...prev, 'accountName:name': '' }));
+                                            updateFilter('accountName:name', 'value', e.target.value);
+                                        }}
                                             placeholder="Buscar por cuenta contable"
-                                            error=""
+                                            error={filterErrors['accountName:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -201,6 +209,18 @@ const FilterDepreciationRule = ({ filterRef, filterInstance, dataTableRef }) => 
                                 type="button"
                                 className="btn btn-primary"
                                 onClick={() => {
+                                    const textColumns = ['name:name', 'accountName:name'];
+                                    const errors = {};
+                                    let hasError = false;
+                                    filters.filter(f => textColumns.includes(f.column)).forEach(f => {
+                                        const validation = validateFilterInput(f.value);
+                                        if (!validation.valid) {
+                                            errors[f.column] = validation.message;
+                                            hasError = true;
+                                        }
+                                    });
+                                    setFilterErrors(errors);
+                                    if (hasError) return;
                                     getTable().draw();
                                     filterInstance?.current?.hide();
                                 }}

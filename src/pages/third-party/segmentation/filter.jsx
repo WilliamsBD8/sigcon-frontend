@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
-import AlertPage        from '../../../components/molecules/AlertPage';
-import InputModal       from '../../../components/molecules/InputModal';
+import AlertPage from '../../../components/molecules/AlertPage';
+import InputModal from '../../../components/molecules/InputModal';
 import InputSelectModal from '../../../components/molecules/inputSelectModal';
 
 import { fetchHelper } from '../../../utils/fetch';
-import { base_url }    from '../../../utils/functions';
+import { base_url, validateFilterInput } from '../../../utils/functions';
 
 const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments, adjustmentTypes }) => {
 
@@ -13,13 +13,14 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
 
     // clientId se maneja aparte (GET endpoint), no como column search
     const [clientId, setClientId] = useState('');
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
-        { regex: true, value: '', column: 'finalSegment:name'       },
+        { regex: true, value: '', column: 'finalSegment:name' },
         { regex: true, value: '', column: 'segmentationSource:name' },
     ]);
 
-    const [loading,      setLoading]      = useState(false);
+    const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
 
     useEffect(() => {
@@ -30,14 +31,24 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
         });
     }, [filters]);
 
-    const getFilter    = (col) => filters.find(f => f.column === col);
+    const getFilter = (col) => filters.find(f => f.column === col);
     const updateFilter = (col, key, val) =>
         setFilters(prev => prev.map(f => f.column === col ? { ...f, [key]: val } : f));
 
     const handleFilter = async () => {
         setErrorMessage('');
+        setFilterErrors({});
         const t = getTable();
         if (!t) return;
+
+        // Validación de ID Cliente (texto)
+        if (clientId.trim() !== '') {
+            const validation = validateFilterInput(clientId);
+            if (!validation.valid) {
+                setFilterErrors({ clientId: validation.message });
+                return;
+            }
+        }
 
         // Aplicar column searches sincrónicamente antes del draw
         filters.forEach(f => {
@@ -91,8 +102,12 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
                                     id="filter_ecl_clientId"
                                     label="ID Cliente"
                                     value={clientId}
-                                    onChange={(e) => setClientId(e.target.value)}
+                                    onChange={(e) => {
+                                        setFilterErrors(prev => ({ ...prev, clientId: '' }));
+                                        setClientId(e.target.value);
+                                    }}
                                     placeholder="Buscar por ID"
+                                    error={filterErrors.clientId || ''}
                                 />
                             </div>
 
@@ -177,8 +192,9 @@ const FilterSegmentation = ({ filterRef, filterInstance, dataTableRef, segments,
                             onClick={() => {
                                 setErrorMessage('');
                                 setClientId('');
+                                setFilterErrors({});
                                 setFilters([
-                                    { regex: true, value: '', column: 'finalSegment:name'       },
+                                    { regex: true, value: '', column: 'finalSegment:name' },
                                     { regex: true, value: '', column: 'segmentationSource:name' },
                                 ]);
                                 const t = getTable();

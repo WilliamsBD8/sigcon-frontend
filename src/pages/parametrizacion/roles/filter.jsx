@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
+import { validateFilterInput } from "../../../utils/functions";
 
 const FilterRole = ({ filterRef, filterInstance, dataTableRef }) => {
 
     const getTable = () => {
         return dataTableRef?.current?.table();
     };
+
+    const [filterErrors, setFilterErrors] = useState({});
 
     const [filters, setFilters] = useState([
         {
@@ -70,13 +73,14 @@ const FilterRole = ({ filterRef, filterInstance, dataTableRef }) => {
                                             label="Nombre del rol"
                                             value={filters.find(filter => filter.column === 'name:name')?.value || ""}
                                             onChange={(e) => {
+                                                setFilterErrors(prev => ({ ...prev, 'name:name': '' }));
                                                 setFilters(prev => prev.map(filter => filter.column === 'name:name' ? {
                                                     ...filter,
                                                     value: e.target.value,
                                                 } : filter));
                                             }}
                                             placeholder="Buscar por nombre"
-                                            error=""
+                                            error={filterErrors['name:name'] || ''}
                                         />
                                     </div>
                                 </div>
@@ -126,6 +130,13 @@ const FilterRole = ({ filterRef, filterInstance, dataTableRef }) => {
                                 type="button"
                                 className="btn btn-primary"
                                 onClick={() => {
+                                    const nameFilter = filters.find(f => f.column === 'name:name');
+                                    const validation = validateFilterInput(nameFilter?.value);
+                                    if (!validation.valid) {
+                                        setFilterErrors({ 'name:name': validation.message });
+                                        return;
+                                    }
+                                    setFilterErrors({});
                                     getTable().draw();
                                     filterInstance?.current?.hide();
                                 }}
