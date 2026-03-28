@@ -54,6 +54,16 @@ const CreateAssets = ({
       }
     };
   }, []);
+  const formatDateToDMY = (date) => {
+    if (!date) return null;
+    const d = new Date(date);
+
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+
+    return `${day}-${month}-${year}`;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -227,16 +237,21 @@ const CreateAssets = ({
                 <InputDate
                   id="acquisitionDate"
                   label="Fecha adquisición"
-                  placeholder="AAAA-MM-DD"
-                  date={assets.acquisitionDate}
-                  onChange={(date) =>
-                    setAssets({
-                      ...assets,
-                      acquisitionDate: new Date(date)
-                        .toISOString()
-                        .split("T")[0],
-                    })
-                  }
+                  placeholder="DD-MM-AAAA"
+                  date={formatDateToDMY(assets.acquisitionDate)} // ✅ FIX
+                  onChange={(dateStr) => {
+                    if (!dateStr) return;
+
+                    const [day, month, year] = dateStr.split("-");
+                    const parsedDate = new Date(`${year}-${month}-${day}`);
+
+                    if (isNaN(parsedDate)) return;
+
+                    setAssets((prev) => ({
+                      ...prev,
+                      acquisitionDate: parsedDate,
+                    }));
+                  }}
                   required
                 />
               </div>

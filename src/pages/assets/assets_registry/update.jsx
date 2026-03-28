@@ -17,6 +17,7 @@ const UpdateAssets = ({
   thirds,
   accountingAccount,
   depreciationRules,
+  readOnly = false, // 👈 importante
 }) => {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState({
@@ -36,11 +37,10 @@ const UpdateAssets = ({
     };
 
     el.addEventListener("hidden.bs.modal", reset);
-
     return () => el.removeEventListener("hidden.bs.modal", reset);
   }, [modalRef]);
 
-  // actualizar reglas de depreciación cuando cambia cuenta contable
+  // actualizar reglas de depreciación
   useEffect(() => {
     if (!assets.accountingAccountId) return;
 
@@ -75,7 +75,6 @@ const UpdateAssets = ({
         paymentTerms: assets.paymentTerms,
         accountsPayableReferenceId: assets.accountsPayableReferenceId,
         bankCashReferenceId: assets.bankCashReferenceId,
-        // costCenterOrAccountingLocation: assets.costCenterOrAccountingLocation,
         status: assets.status,
         observations: assets.observations,
       };
@@ -92,11 +91,9 @@ const UpdateAssets = ({
 
       if (err?.errors?.length) {
         const fieldErrors = {};
-
         err.errors.forEach((e) => {
           fieldErrors[e.field] = e.message;
         });
-
         setErrors(fieldErrors);
       } else if (err?.msg) {
         setError({
@@ -109,17 +106,13 @@ const UpdateAssets = ({
   };
 
   return (
-    <div
-      className="modal fade"
-      ref={modalRef}
-      id="modalCenter"
-      tabIndex={-1}
-      aria-hidden="true"
-    >
+    <div className="modal fade" ref={modalRef} tabIndex={-1}>
       <div className="modal-dialog modal-dialog-centered modal-xl">
         <div className="modal-content">
           <div className="modal-header">
-            <h4 className="modal-title">Editar Activo</h4>
+            <h4 className="modal-title">
+              {readOnly ? "Detalle del Activo" : "Editar Activo"}
+            </h4>
 
             <button
               type="button"
@@ -137,38 +130,32 @@ const UpdateAssets = ({
             />
 
             {/* FILA 1 */}
-
             <div className="row">
               <div className="col mb-6 mt-2">
                 <InputModal
-                  type="text"
-                  id="name_asset_update"
                   label="Nombre"
                   value={assets.name}
                   onChange={(e) =>
                     setAssets({ ...assets, name: e.target.value })
                   }
                   error={errors.name}
-                  required
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputModal
-                  type="text"
-                  id="description_asset_update"
                   label="Descripción"
                   value={assets.description}
                   onChange={(e) =>
                     setAssets({ ...assets, description: e.target.value })
                   }
-                  error={errors.description}
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputSelectModal
-                  id="classification_asset_update"
                   label="Clasificación"
                   value={assets.classification}
                   onChange={(value) =>
@@ -178,17 +165,15 @@ const UpdateAssets = ({
                     { id: "NON_CURRENT", label: "Activo no corriente" },
                     { id: "CURRENT", label: "Activo corriente" },
                   ]}
-                  required
+                  disabled={readOnly}
                 />
               </div>
             </div>
 
             {/* FILA 2 */}
-
             <div className="row">
               <div className="col mb-6 mt-2">
                 <InputSelectModal
-                  id="type_asset_update"
                   label="Tipo"
                   value={assets.type}
                   onChange={(value) => setAssets({ ...assets, type: value })}
@@ -196,13 +181,12 @@ const UpdateAssets = ({
                     { id: "TANGIBLE", label: "Tangible" },
                     { id: "INTANGIBLE", label: "Intangible" },
                   ]}
-                  required
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputSelectModal
-                  id="accountingAccountId_update"
                   label="Cuenta contable"
                   value={assets.accountingAccountId}
                   onChange={(value) =>
@@ -212,15 +196,13 @@ const UpdateAssets = ({
                     })
                   }
                   options={accountingAccount}
-                  error={errors.accountingAccountId}
-                  required
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputModal
                   type="number"
-                  id="acquisitionValue_update"
                   label="Valor adquisición"
                   value={assets.acquisitionValue}
                   onChange={(e) =>
@@ -229,38 +211,32 @@ const UpdateAssets = ({
                       acquisitionValue: Number(e.target.value),
                     })
                   }
-                  error={errors.acquisitionValue}
-                  required
+                  disabled={readOnly}
                 />
               </div>
             </div>
 
             {/* FILA 3 */}
-
             <div className="row">
               <div className="col mb-6 mt-2">
                 <InputDate
-                  id="acquisitionDate_update"
                   label="Fecha adquisición"
                   date={assets.acquisitionDate}
-                  onChange={(date) => {
-                    const acquisitionDate = date
-                      ? new Date(date).toISOString().split("T")[0]
-                      : null;
-
+                  onChange={(date) =>
                     setAssets({
                       ...assets,
-                      acquisitionDate,
-                    });
-                  }}
-                  required
+                      acquisitionDate: date
+                        ? new Date(date).toISOString().split("T")[0]
+                        : null,
+                    })
+                  }
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputModal
                   type="number"
-                  id="usefulLifeMonths_update"
                   label="Vida útil (meses)"
                   value={assets.usefulLifeMonths}
                   onChange={(e) =>
@@ -269,13 +245,12 @@ const UpdateAssets = ({
                       usefulLifeMonths: Number(e.target.value),
                     })
                   }
-                  required
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputSelectModal
-                  id="depreciationRuleId_update"
                   label="Método depreciación"
                   value={assets.depreciationRuleId}
                   onChange={(value) =>
@@ -291,18 +266,15 @@ const UpdateAssets = ({
                         Number(assets.accountingAccountId),
                     ) || []
                   }
-                  error={errors.depreciationRuleId}
-                  required
+                  disabled={readOnly}
                 />
               </div>
             </div>
 
             {/* FILA 4 */}
-
             <div className="row">
               <div className="col mb-6 mt-2">
                 <InputSelectModal
-                  id="supplierId_update"
                   label="Proveedor"
                   value={assets.supplierId}
                   onChange={(value) =>
@@ -312,14 +284,12 @@ const UpdateAssets = ({
                     })
                   }
                   options={thirds}
-                  required
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputModal
-                  type="text"
-                  id="paymentTerms_update"
                   label="Condición de pago"
                   value={assets.paymentTerms}
                   onChange={(e) =>
@@ -328,14 +298,14 @@ const UpdateAssets = ({
                       paymentTerms: e.target.value,
                     })
                   }
+                  disabled={readOnly}
                 />
               </div>
 
               <div className="col mb-6 mt-2">
                 <InputModal
                   type="number"
-                  id="accountsPayableReferenceId_update"
-                  label="Referencia cuentas por pagar"
+                  label="Ref. cuentas por pagar"
                   value={assets.accountsPayableReferenceId}
                   onChange={(e) =>
                     setAssets({
@@ -343,18 +313,17 @@ const UpdateAssets = ({
                       accountsPayableReferenceId: Number(e.target.value),
                     })
                   }
+                  disabled={readOnly}
                 />
               </div>
             </div>
 
             {/* FILA 5 */}
-
             <div className="row">
               <div className="col mb-6 mt-2">
                 <InputModal
                   type="number"
-                  id="bankCashReferenceId_update"
-                  label="Referencia banco/caja"
+                  label="Ref. banco/caja"
                   value={assets.bankCashReferenceId}
                   onChange={(e) =>
                     setAssets({
@@ -362,53 +331,30 @@ const UpdateAssets = ({
                       bankCashReferenceId: Number(e.target.value),
                     })
                   }
+                  disabled={readOnly}
                 />
               </div>
 
-              {/* <div className="col mb-6 mt-2">
-                <InputModal
-                  type="text"
-                  id="costCenterOrAccountingLocation_update"
-                  label="Centro de costo / sede"
-                  value={assets.costCenterOrAccountingLocation}
-                  onChange={(e) =>
-                    setAssets({
-                      ...assets,
-                      costCenterOrAccountingLocation: e.target.value,
-                    })
-                  }
-                />
-              </div> */}
-
               <div className="col mb-6 mt-2">
                 <InputSelectModal
-                  id="status_update"
                   label="Estado"
                   value={assets.status}
-                  onChange={(value) =>
-                    setAssets({
-                      ...assets,
-                      status: value,
-                    })
-                  }
+                  onChange={(value) => setAssets({ ...assets, status: value })}
                   options={[
                     { id: "ACTIVE", label: "Activo" },
                     { id: "IN_REPAIR", label: "En reparación" },
                     { id: "DECOMMISSIONED", label: "Dado de baja" },
                     { id: "TRANSFERRED", label: "Transferido" },
                   ]}
-                  required
+                  disabled={readOnly}
                 />
               </div>
             </div>
 
             {/* FILA 6 */}
-
             <div className="row">
               <div className="col mb-6 mt-2">
                 <InputModal
-                  type="text"
-                  id="observations_update"
                   label="Observaciones"
                   value={assets.observations}
                   onChange={(e) =>
@@ -417,6 +363,7 @@ const UpdateAssets = ({
                       observations: e.target.value,
                     })
                   }
+                  disabled={readOnly}
                 />
               </div>
             </div>
@@ -430,9 +377,11 @@ const UpdateAssets = ({
               Cerrar
             </button>
 
-            <button className="btn btn-primary" onClick={handleSave}>
-              Guardar
-            </button>
+            {!readOnly && (
+              <button className="btn btn-primary" onClick={handleSave}>
+                Guardar
+              </button>
+            )}
           </div>
         </div>
       </div>

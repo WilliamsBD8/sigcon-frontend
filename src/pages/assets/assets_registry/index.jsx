@@ -27,10 +27,13 @@ const IndexAssets = () => {
   const filterInstance = useRef(null);
   const modalBulkUploadRef = useRef(null);
   const modalBulkUploadInstance = useRef(null);
+  const modalViewRef = useRef(null);
+  const modalViewInstance = useRef(null);
 
   const [thirds, setThirds] = useState([]);
   const [accountingAccount, setAccountingAccount] = useState([]);
   const [depreciationRules, setDepreciationRules] = useState([]);
+  const [readOnly, setReadOnly] = useState(false);
   const [assetsBulk, setAssetsBulk] = useState(false);
 
   // const [costCenters, setCostCenters] = useState([]);
@@ -211,12 +214,7 @@ const IndexAssets = () => {
       class: "btn-label-primary",
       title: "Editar",
     },
-    {
-      key: "delete",
-      icon: "ri-delete-bin-5-line",
-      class: "btn-label-danger",
-      title: "Eliminar",
-    },
+
     {
       key: "view",
       icon: "ri-eye-line",
@@ -337,7 +335,7 @@ const IndexAssets = () => {
     const table = dataTableRef?.current;
     if (!table) return;
 
-    const handler = function () {
+    const handler = async function () {
       const action = $(this).data("action");
       const id = Number($(this).data("id"));
 
@@ -353,22 +351,33 @@ const IndexAssets = () => {
           console.log("Activo seleccionado:", assetsRef);
           setAssets({
             id: assetsRef.id,
+
             name: assetsRef.name || "",
             description: assetsRef.description || "",
             classification: assetsRef.classification || "",
             type: assetsRef.type || "",
 
-            accountingAccountId: assetsRef.accountingAccount?.id || "",
+            // 🔥 aquí el fix importante
+            accountingAccountId:
+              assetsRef.accountingAccount?.id ??
+              assetsRef.accountingAccountId ??
+              "",
 
             acquisitionValue: assetsRef.acquisitionValue || "",
             acquisitionDate: assetsRef.acquisitionDate || "",
             usefulLifeMonths: assetsRef.usefulLifeMonths || "",
 
-            depreciationRuleId: assetsRef.depretationRule?.id || "",
+            // 🔥 typo corregido + fallback
+            depreciationRuleId:
+              assetsRef.depreciationRule?.id ??
+              assetsRef.depretationRule?.id ?? // 👈 por si backend sigue mal
+              assetsRef.depreciationRuleId ??
+              "",
 
-            supplierId: assetsRef.supplier?.id || "",
+            supplierId: assetsRef.supplier?.id ?? assetsRef.supplierId ?? "",
 
             paymentTerms: assetsRef.paymentTerms || "",
+
             accountsPayableReferenceId:
               assetsRef.accountsPayableReferenceId || "",
 
@@ -381,12 +390,84 @@ const IndexAssets = () => {
             observations: assetsRef.observations || "",
           });
 
+          setReadOnly(false); // 👈 modo edición
           openModalUpdate();
           break;
 
         case "delete":
-          console.log("Eliminar", id);
+          window.Swal.fire({
+            title: "¿Estás seguro?",
+            text: "Este activo será eliminado",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonText: "Eliminar",
+            cancelButtonText: "Cancelar",
+          }).then(async (result) => {
+            if (!result.isConfirmed) return;
+
+            try {
+              const deleteUrl = base_url(["api", "v1", "assets", id]);
+
+              await fetchHelper.post(deleteUrl, null, {}, 1000);
+
+              setMessageAssets({
+                message: "Activo eliminado correctamente",
+                type: "success",
+                show: true,
+              });
+            } catch (error) {
+              console.error("Error eliminando activo:", error);
+
+              setMessageAssets({
+                message:
+                  error?.msg || error?.message || "Error al eliminar el activo",
+                type: "danger",
+                show: true,
+              });
+            } finally {
+              dataTableRef?.current?.ajax.reload();
+            }
+          });
           break;
+
+        case "view": {
+          const assetsRef = data.find((m) => m.id === id);
+          if (!assetsRef) {
+            console.warn("Activo no encontrado", id);
+            return;
+          }
+
+          setAssets({
+            id: assetsRef.id,
+            name: assetsRef.name || "",
+            description: assetsRef.description || "",
+            classification: assetsRef.classification || "",
+            type: assetsRef.type || "",
+            accountingAccountId:
+              assetsRef.accountingAccount?.id ??
+              assetsRef.accountingAccountId ??
+              "",
+            acquisitionValue: assetsRef.acquisitionValue || "",
+            acquisitionDate: assetsRef.acquisitionDate || "",
+            usefulLifeMonths: assetsRef.usefulLifeMonths || "",
+            depreciationRuleId:
+              assetsRef.depreciationRule?.id ??
+              assetsRef.depretationRule?.id ??
+              assetsRef.depreciationRuleId ??
+              "",
+            supplierId: assetsRef.supplier?.id ?? assetsRef.supplierId ?? "",
+            paymentTerms: assetsRef.paymentTerms || "",
+            accountsPayableReferenceId:
+              assetsRef.accountsPayableReferenceId || "",
+            bankCashReferenceId: assetsRef.bankCashReferenceId || "",
+            status: assetsRef.status || "",
+            observations: assetsRef.observations || "",
+          });
+
+          setReadOnly(true); // 👈 modo solo lectura
+          openModalUpdate();
+          break;
+        }
 
         default:
           console.warn("Acción no válida", action);
@@ -455,6 +536,7 @@ const IndexAssets = () => {
           thirds={thirds}
           accountingAccount={accountingAccount}
           depreciationRules={depreciationRules}
+          readOnly={readOnly}
         />
         <FilterAssets
           filterRef={filterRef}
