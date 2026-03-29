@@ -1,10 +1,6 @@
 import { useState } from "react";
 
-import InputModal from "../../../components/molecules/InputModal";
 import InputSelectModal from "../../../components/molecules/inputSelectModal";
-
-import { exactRegex } from "../../../utils/bankUtils";
-import { sanitizeSimpleText } from "../../../utils/bankUtils";
 
 const MAIN_BRANCH_OPTIONS = [
   { id: "", label: "Todas" },
@@ -14,11 +10,20 @@ const MAIN_BRANCH_OPTIONS = [
 
 const initialFilters = {
   city: "",
+  municipalityId: "",
   mainBranch: "",
 };
 
-const FilterBankBranch = ({ filterRef, filterInstance, dataTableRef, onApply }) => {
+const FilterBankBranch = ({
+  filterRef,
+  filterInstance,
+  dataTableRef,
+  onApply,
+  municipalities = [],
+}) => {
   const [filters, setFilters] = useState(initialFilters);
+
+  const municipalityOptions = [{ id: "", label: "Todas" }, ...municipalities];
 
   const applyFiltersToTable = (nextFilters) => {
     const table = dataTableRef?.current;
@@ -65,18 +70,23 @@ const FilterBankBranch = ({ filterRef, filterInstance, dataTableRef, onApply }) 
           <div className="modal-body">
             <div className="row">
               <div className="col-12 mb-3">
-                <InputModal
-                  type="text"
+                <InputSelectModal
                   id="CITY_FILTER"
                   label="Ciudad"
-                  value={filters.city}
-                  onChange={(e) =>
+                  value={filters.municipalityId}
+                  onChange={(value) => {
+                    const selected = municipalityOptions.find(
+                      (option) => String(option.id) === String(value),
+                    );
                     setFilters({
                       ...filters,
-                      city: sanitizeSimpleText(e.target.value, 100),
-                    })
-                  }
-                  placeholder="Ciudad"
+                      municipalityId: value,
+                      city: selected?.id ? selected.label : "",
+                    });
+                  }}
+                  placeholder="Todas"
+                  options={municipalityOptions}
+                  disabled={municipalityOptions.length === 1}
                 />
               </div>
               <div className="col-12 mb-3">

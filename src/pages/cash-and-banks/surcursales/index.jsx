@@ -15,6 +15,15 @@ import FilterBankBranch from "./filter";
 
 const API_BASE = ["api", "v1", "bank-branches"];
 const API_BANKS_SEARCH = ["api", "v1", "banks", "search"];
+const API_MUNICIPALITIES = ["api", "v1", "resources", "municipalities"];
+
+const CATALOG_BODY = {
+  draw: 1,
+  start: 0,
+  length: 10000,
+  columns: [],
+  search: { value: "", regex: false },
+};
 
 const INITIAL_BRANCH = {
   id: null,
@@ -23,6 +32,7 @@ const INITIAL_BRANCH = {
   bankCode: "",
   address: "",
   city: "",
+  municipalityId: "",
   mainBranch: false,
   status: "",
 };
@@ -36,10 +46,12 @@ const normalizeBankOptions = (payload) => {
       const id = row.id ?? row.ID_BANCO ?? row.ID ?? null;
       const code = row.code ?? row.CODIGO_BANCO ?? "";
       const name = row.name ?? row.NOMBRE_BANCO ?? "";
+      const countryId = row.country?.id ?? row.countryId ?? row.PAIS_ID ?? null;
       if (id === null || id === undefined) return null;
       return {
         id: String(id),
         label: `${code ? `${code} - ` : ""}${name}`.trim(),
+        countryId,
       };
     })
     .filter(Boolean);
@@ -51,7 +63,10 @@ const normalizeBranchFromRow = (row = {}) => ({
   bankName: row.bank?.name ?? row.bankName ?? row.BANK_NAME ?? "",
   bankCode: row.bank?.code ?? row.bankCode ?? row.BANK_CODE ?? "",
   address: row.address ?? row.ADDRESS ?? "",
-  city: row.city ?? row.CITY ?? "",
+  city: row.municipality?.name ?? row.city ?? row.CITY ?? "",
+  municipalityId: String(
+    row.municipalityId ?? row.municipality?.id ?? row.MUNICIPALITY_ID ?? "",
+  ),
   mainBranch: row.mainBranch ?? row.main ?? row.MAIN_BRANCH ?? false,
   status: row.status ?? row.ESTADO ?? "",
 });
@@ -75,6 +90,8 @@ const IndexBankBranches = () => {
 
   const [data, setData] = useState([]);
   const [banks, setBanks] = useState([]);
+  const [allMunicipalities, setAllMunicipalities] = useState([]);
+  const [municipalities, setMunicipalities] = useState([]);
   const [selectedBankId, setSelectedBankId] = useState("");
   const [branchesLoaded, setBranchesLoaded] = useState(false);
   const [search, setSearch] = useState({ value: "", checked: true });
@@ -95,6 +112,7 @@ const IndexBankBranches = () => {
       id: "",
       bankId: "",
       city: "",
+      municipalityId: "",
       address: "",
       mainBranch: false,
       status: "",
@@ -299,8 +317,45 @@ const IndexBankBranches = () => {
       }
     };
 
+    const loadMunicipalities = async () => {
+      try {
+        const url = base_url(API_MUNICIPALITIES);
+        const response = await fetchHelper.post(url, CATALOG_BODY, {}, 0, false);
+        setAllMunicipalities(response?.data ?? []);
+      } catch (error) {
+        setAllMunicipalities([]);
+      }
+    };
+
     loadBanks();
+    loadMunicipalities();
   }, []);
+
+  useEffect(() => {
+    if (!selectedBankId) {
+      setMunicipalities([]);
+      return;
+    }
+
+    const selectedBank = banks.find(
+      (bank) => String(bank.id) === String(selectedBankId),
+    );
+    const countryId = selectedBank?.countryId;
+
+    if (!countryId) {
+      setMunicipalities([]);
+      return;
+    }
+
+    const nextMunicipalities = allMunicipalities
+      .filter((municipality) => String(municipality.country?.id) === String(countryId))
+      .map((municipality) => ({
+        id: String(municipality.id),
+        label: municipality.name,
+      }));
+
+    setMunicipalities(nextMunicipalities);
+  }, [selectedBankId, banks, allMunicipalities]);
 
   const refreshBranches = async (bankId = selectedBankId) => {
     if (!bankId) {
@@ -321,6 +376,10 @@ const IndexBankBranches = () => {
             ...row,
             bankId: String(bankId),
             bankLabel,
+            city: row.municipality?.name ?? row.city ?? row.CITY ?? "",
+            municipalityId: String(
+              row.municipalityId ?? row.municipality?.id ?? row.MUNICIPALITY_ID ?? "",
+            ),
             status: row.status ?? row.ESTADO ?? "ACTIVE",
             }))
             .sort((a, b) => Number(a.id ?? 0) - Number(b.id ?? 0))
@@ -471,6 +530,7 @@ const IndexBankBranches = () => {
         filterRef={filterRef}
         filterInstance={filterInstance}
         dataTableRef={dataTableRef}
+        municipalities={municipalities}
         onApply={(filters) => setAppliedFilters(filters)}
       />
 
@@ -483,6 +543,7 @@ const IndexBankBranches = () => {
         setBranchCreate={setBranchCreate}
         banks={banks}
         selectedBankId={selectedBankId}
+        municipalities={municipalities}
       />
 
       <UpdatedBankBranch
@@ -493,6 +554,7 @@ const IndexBankBranches = () => {
         onRefresh={refreshBranches}
         setBranchUpdate={setBranchUpdate}
         banks={banks}
+        municipalities={municipalities}
       />
     </>
   );

@@ -19,7 +19,7 @@ const validateBranchForm = ({ branch }) => {
   const nextErrors = {};
 
   if (!branch.bankId) nextErrors.bankId = "Banco requerido";
-  if (!branch.city) nextErrors.city = "Ciudad requerida";
+  if (!branch.municipalityId) nextErrors.municipalityId = "Ciudad requerida";
   if (!branch.address) nextErrors.address = "Direccion requerida";
 
   return {
@@ -37,6 +37,7 @@ const CreateBankBranch = ({
   setBranchCreate,
   banks,
   selectedBankId = "",
+  municipalities = [],
 }) => {
   const [errors, setErrors] = useState({});
   const [errorMessage, setErrorMessage] = useState("");
@@ -73,7 +74,7 @@ const CreateBankBranch = ({
 
     const payload = {
       address: branch.address?.trim() || "",
-      city: branch.city?.trim() || "",
+      municipalityId: Number(branch.municipalityId),
       mainBranch: Boolean(branch.mainBranch),
       bankId: Number(branch.bankId),
     };
@@ -88,6 +89,7 @@ const CreateBankBranch = ({
         bankCode: "",
         address: "",
         city: "",
+        municipalityId: "",
         mainBranch: false,
         status: "",
       });
@@ -143,18 +145,19 @@ const CreateBankBranch = ({
 
             <div className="row">
               <div className="col-12 mb-3">
-                <InputModal
-                  type="text"
-                  id="CITY_CREATE"
+                <InputSelectModal
+                  id="MUNICIPALITY_CREATE"
                   label="Ciudad"
-                  value={branch.city}
-                  onChange={(e) => {
-                    setBranch({ ...branch, city: sanitizeSimpleText(e.target.value, 100) });
-                    setErrors({ ...errors, city: "" });
+                  value={branch.municipalityId}
+                  onChange={(value) => {
+                    setBranch({ ...branch, municipalityId: value });
+                    setErrors({ ...errors, municipalityId: "" });
                   }}
-                  error={errors.city}
-                  placeholder="Ej: Bogota"
+                  error={errors.municipalityId}
+                  placeholder="Seleccione una ciudad"
+                  options={municipalities}
                   required
+                  disabled={municipalities.length === 0}
                 />
               </div>
               <div className="col-12 mb-3">
@@ -164,7 +167,10 @@ const CreateBankBranch = ({
                   label="Direccion"
                   value={branch.address}
                   onChange={(e) => {
-                    setBranch({ ...branch, address: sanitizeSimpleText(e.target.value, 150) });
+                    setBranch({
+                      ...branch,
+                      address: sanitizeSimpleText(e.target.value, 150),
+                    });
                     setErrors({ ...errors, address: "" });
                   }}
                   error={errors.address}
