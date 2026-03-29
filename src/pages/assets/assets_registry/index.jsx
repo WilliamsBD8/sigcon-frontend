@@ -216,6 +216,13 @@ const IndexAssets = () => {
     },
 
     {
+      key: "kardex",
+      icon: "ri-arrow-left-right-line",
+      class: "btn-label-primary",
+      title: "Kardex",
+    },
+
+    {
       key: "view",
       icon: "ri-eye-line",
       class: "btn-label-info",
@@ -331,6 +338,19 @@ const IndexAssets = () => {
     filterInstance.current.show();
   };
 
+  const getKardexUrl = (assetCode = "") => {
+    const basePath =
+      import.meta.env.VITE_ENVIRONMENT == "local"
+        ? ""
+        : import.meta.env.VITE_ENVIRONMENT == "development"
+          ? "/sigcon/dev"
+          : "/sigcon";
+
+    const query = assetCode ? `?asset=${encodeURIComponent(assetCode)}` : "";
+
+    return `${basePath}/activos/kardex${query}`;
+  };
+
   useEffect(() => {
     const table = dataTableRef?.current;
     if (!table) return;
@@ -392,6 +412,17 @@ const IndexAssets = () => {
 
           setReadOnly(false); // 👈 modo edición
           openModalUpdate();
+          break;
+
+        case "kardex":
+          const assetKardex = data.find((m) => m.id === id);
+
+          if (!assetKardex) {
+            console.warn("Activo no encontrado", id);
+            return;
+          }
+
+          window.open(getKardexUrl(assetKardex.assetCode || ""), "_blank");
           break;
 
         case "delete":
