@@ -5,49 +5,39 @@ import { base_url } from '../../../utils/functions';
 import { fetchHelper } from '../../../utils/fetch';
 import { useEffect, useState } from 'react';
 
-const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef, setMessage, accountClasses, hierarchyLevels, accountNatures }) => {
+const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef, setMessage, accountClasses, levels, accountNatures }) => {
 
     const [errors, setErrors] = useState({});
-    const [errorMessage, setErrorMessage] = useState('');
+    const [error, setError] = useState({
+        message: '',
+        type: '',
+        show: false,
+    });
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        setErrors({});
-        setErrorMessage('');
-    }, [account]);
+        if (!modalRef.current) return;
+        const el = modalRef.current;
+        const onHidden = () => {
+            setErrors({});
+            setError({ message: '', type: '', show: false });
+        };
+        el.addEventListener('hidden.bs.modal', onHidden);
+        return () => el.removeEventListener('hidden.bs.modal', onHidden);
+    }, [modalRef]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!account.code || account.code.trim() === '') {
-            setErrorMessage('El código de la cuenta es obligatorio');
-            return;
-        }
-        if (!account.name || account.name.trim() === '') {
-            setErrorMessage('El nombre de la cuenta es obligatorio');
-            return;
-        }
-        if (!account.accountClass) {
-            setErrorMessage('Por favor seleccione la clase de la cuenta');
-            return;
-        }
-        if (!account.level) {
-            setErrorMessage('Por favor seleccione el nivel jerárquico');
-            return;
-        }
-        if (!account.nature) {
-            setErrorMessage('Por favor seleccione la naturaleza de la cuenta');
-            return;
-        }
-
         const url = base_url(['api', 'v1', 'chart-of-accounts']);
         const payload = {
-            code: account.code,
-            name: account.name,
-            accountClass: account.accountClass,
-            level: account.level,
-            nature: account.nature,
+            code:         account.code         || null,
+            name:         account.name         || null,
+            accountClass: account.accountClass || null,
+            level:        account.level        || null,
+            nature:       account.nature       || null,
         };
+
         try {
             setLoading(true);
             await fetchHelper.post(url, payload, {}, 1000);
@@ -73,7 +63,7 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
             });
 
             setErrors({});
-            setErrorMessage('');
+            setError({ message: '', type: '', show: false });
         } catch (error) {
             console.log(error);
             const errores = error?.errors;
@@ -82,7 +72,7 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
                 errores.forEach(err => { fieldErrors[err.field] = err.message; });
                 setErrors(fieldErrors);
             } else if (error?.msg) {
-                setErrorMessage(error.msg);
+                setError({ message: error.msg, type: 'danger', show: true });
             }
         } finally {
             setLoading(false);
@@ -105,9 +95,11 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
 
                     <div className="modal-body">
                         <AlertPage
-                            message={errorMessage}
-                            type="danger"
-                            show={errorMessage !== ''}
+                            type={error.type}
+                            message={error.message}
+                            show={error.show}
+                            onChange={() => setError({ message: '', type: '', show: false })}
+                            duration={60000}
                         />
 
                         <div className="row">
@@ -118,7 +110,10 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
                                     label="Código"
                                     placeholder="Ej. 1105"
                                     value={account.code}
-                                    onChange={(e) => setAccount({ ...account, code: e.target.value })}
+                                    onChange={(e) => {
+                                        setAccount({ ...account, code: e.target.value });
+                                        setErrors(prev => ({ ...prev, code: '' }));
+                                    }}
                                     error={errors.code}
                                     required
                                 />
@@ -133,7 +128,10 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
                                     label="Nombre"
                                     placeholder="Ej. Caja"
                                     value={account.name}
-                                    onChange={(e) => setAccount({ ...account, name: e.target.value })}
+                                    onChange={(e) => {
+                                        setAccount({ ...account, name: e.target.value });
+                                        setErrors(prev => ({ ...prev, name: '' }));
+                                    }}
                                     error={errors.name}
                                     required
                                 />
@@ -146,7 +144,10 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
                                     id="puc_accountClass"
                                     label="Clase de la cuenta"
                                     value={account.accountClass}
-                                    onChange={(value) => setAccount({ ...account, accountClass: value })}
+                                    onChange={(value) => {
+                                        setAccount({ ...account, accountClass: value });
+                                        setErrors(prev => ({ ...prev, accountClass: '' }));
+                                    }}
                                     error={errors.accountClass}
                                     placeholder="Seleccionar clase"
                                     options={accountClasses}
@@ -161,10 +162,13 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
                                     id="puc_level"
                                     label="Nivel jerárquico"
                                     value={account.level}
-                                    onChange={(value) => setAccount({ ...account, level: value })}
+                                    onChange={(value) => {
+                                        setAccount({ ...account, level: value });
+                                        setErrors(prev => ({ ...prev, level: '' }));
+                                    }}
                                     error={errors.level}
                                     placeholder="Seleccionar nivel"
-                                    options={hierarchyLevels}
+                                    options={levels}
                                     required
                                 />
                             </div>
@@ -173,7 +177,10 @@ const CreatePUC = ({ modalRef, modalInstance, account, setAccount, dataTableRef,
                                     id="puc_nature"
                                     label="Naturaleza"
                                     value={account.nature}
-                                    onChange={(value) => setAccount({ ...account, nature: value })}
+                                    onChange={(value) => {
+                                        setAccount({ ...account, nature: value });
+                                        setErrors(prev => ({ ...prev, nature: '' }));
+                                    }}
                                     error={errors.nature}
                                     placeholder="Seleccionar naturaleza"
                                     options={accountNatures}

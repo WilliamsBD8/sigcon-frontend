@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSelector } from 'react-redux';
 
 import DataTableReference from '../../../components/organism/DataTable';
 import AlertPage from '../../../components/molecules/AlertPage';
@@ -9,23 +10,26 @@ import { base_url } from '../../../utils/functions';
 import CreatePUC from './create';
 import UpdatedPUC from './updated';
 import FilterPUC from './filter';
+import DropzoneModal from '../../../components/molecules/DropzoneModal';
+
 
 const ACCOUNT_CLASSES = [
     { id: 'ASSET', name: 'Activo' },
     { id: 'LIABILITY', name: 'Pasivo' },
     { id: 'EQUITY', name: 'Patrimonio' },
-    { id: 'INCOME', name: 'Ingresos' },
+    { id: 'REVENUE', name: 'Ingresos' },
     { id: 'EXPENSE', name: 'Gastos' },
     { id: 'COST_OF_SALES', name: 'Costos de venta' },
-    { id: 'COST_OF_PRODUCTION', name: 'Costos de producción o de operación' },
-    { id: 'ORDER_DEBIT', name: 'Cuentas de orden deudoras' },
-    { id: 'ORDER_CREDIT', name: 'Cuentas de orden acreedoras' },
+    { id: 'PRODUCTION_COST', name: 'Costos de producción o de operación' },
+    { id: 'MEMORANDUM_DEBIT', name: 'Cuentas de orden deudoras' },
+    { id: 'MEMORANDUM_CREDIT', name: 'Cuentas de orden acreedoras' },
 ];
 
-const HIERARCHY_LEVELS = [
+const LEVELS = [
+    { id: 'CLASS', name: 'Clase' },
     { id: 'GROUP', name: 'Grupo' },
-    { id: 'SUBGROUP', name: 'Subgrupo' },
     { id: 'ACCOUNT', name: 'Cuenta' },
+    { id: 'SUBACCOUNT', name: 'Subcuenta' },
 ];
 
 const ACCOUNT_NATURES = [
@@ -40,6 +44,10 @@ const ACCOUNT_STATUSES = [
 
 const IndexPUC = () => {
 
+    const userPermissions = useSelector(state => state.user.user)?.permissions?.filter(p => { return p.code.includes('CHART_OF_ACCOUNT') }) || []; // Permisos del usuario
+    const isAdmin = useSelector(state => state.user.user)?.isAdmin || false; // Verificar si el usuario es admin
+
+
     const tableRef = useRef(null);
     const dataTableRef = useRef(null);
 
@@ -51,6 +59,9 @@ const IndexPUC = () => {
 
     const modalUpdateRef = useRef(null);
     const modalUpdateInstance = useRef(null);
+
+    const modalBulkRef = useRef(null);
+    const modalBulkInstance = useRef(null);
 
     const [data, setData] = useState([]);
     const [clickEdit, setClickEdit] = useState(false);
@@ -75,22 +86,36 @@ const IndexPUC = () => {
     const url = ['api', 'v1', 'chart-of-accounts', 'search'];
 
     const actions = [
-        { key: 'edit', icon: 'ri-edit-line', class: 'btn-label-primary', title: 'Editar' },
-        { key: 'delete', icon: 'ri-delete-bin-5-line', class: 'btn-label-danger', title: 'Eliminar' },
+        ...(userPermissions.some(p => p.code === 'UPDATE_CHART_OF_ACCOUNT' && p.type === 'UPDATE') || isAdmin ? [{ key: 'edit', icon: 'ri-edit-line', class: 'btn-label-primary', title: 'Editar' }] : []),
+        ...(userPermissions.some(p => p.code === 'DELETE_CHART_OF_ACCOUNT' && p.type === 'DELETE') || isAdmin ? [{ key: 'delete', icon: 'ri-delete-bin-5-line', class: 'btn-label-danger', title: 'Eliminar' }] : []),
     ];
 
     const columns = [
         { title: 'ID', data: 'id', searchable: false },
         { title: 'Código', data: 'code', name: 'code' },
         { title: 'Nombre', data: 'name', name: 'name' },
-        { title: 'Clase', data: 'accountClass', name: 'accountClass', render: (val) => val ?? '-' },
-        { title: 'Nivel', data: 'level', name: 'level', render: (val) => val ?? '-' },
-        { title: 'Naturaleza', data: 'nature', name: 'nature', render: (val) => val ?? '-' },
+        {
+            title: 'Clase', data: 'accountClass', name: 'accountClass', render: (val) => {
+
+                return ACCOUNT_CLASSES.find(a => a.id === val)?.name ?? '-';
+
+            }
+        },
+        {
+            title: 'Nivel', data: 'level', name: 'level', render: (val) => {
+                return LEVELS.find(l => l.id === val)?.name ?? '-';
+            }
+        },
+        {
+            title: 'Naturaleza', data: 'nature', name: 'nature', render: (val) => {
+                return ACCOUNT_NATURES.find(n => n.id === val)?.name ?? '-';
+            }
+        },
         {
             title: 'Estado', data: 'status', name: 'status',
-            render: (status) => status === 'ACTIVE'
-                ? `<span class="badge bg-label-success">Activa</span>`
-                : `<span class="badge bg-label-danger">Inactiva</span>`
+            render: (status) => {
+                return `<span class="badge bg-label-${status === 'ACTIVE' ? 'success' : 'danger'}">${ACCOUNT_STATUSES.find(s => s.id === status)?.name ?? '-'}</span>`;
+            }
         },
         {
             title: 'Acciones', data: 'id', searchable: false,
@@ -133,10 +158,17 @@ const IndexPUC = () => {
         modalUpdateInstance.current.show();
     };
 
+    const openModalBulk = () => {
+        if (!modalBulkInstance.current) {
+            modalBulkInstance.current = new window.bootstrap.Modal(modalBulkRef.current);
+        }
+        modalBulkInstance.current.show();
+    };
+
     const buttons = [
         {
             text: '<i class="ri-filter-line ri-16px me-sm-2"></i> <span class="d-none d-sm-inline-block">Filtrar</span>',
-            className: 'btn rounded-pill btn-secondary waves-effect mx-2 my-2',
+            className: 'btn rounded-pill btn-secondary waves-effect mx-1 my-2',
             action: function () {
                 if (!filterInstance.current) {
                     filterInstance.current = new window.bootstrap.Modal(filterRef.current);
@@ -144,11 +176,16 @@ const IndexPUC = () => {
                 filterInstance.current.show();
             }
         },
-        {
+        // {
+        //     text: '<i class="ri-upload-2-line ri-16px me-sm-2"></i> <span class="d-none d-sm-inline-block">Cargue Masivo</span>',
+        //     className: 'btn rounded-pill btn-label-success waves-effect mx-1 my-2',
+        //     action: function () { openModalBulk(); }
+        // },
+        ...(userPermissions.some(p => p.code === 'CREATE_CHART_OF_ACCOUNT' && p.type === 'CREATE') || isAdmin ? [{
             text: '<i class="ri-add-line ri-16px me-sm-2"></i> <span class="d-none d-sm-inline-block">Crear Cuenta PUC</span>',
-            className: 'btn rounded-pill btn-primary waves-effect mx-2 my-2',
+            className: 'btn rounded-pill btn-primary waves-effect mx-1 my-2',
             action: function () { openModalCreate(); }
-        },
+        }] : []),
     ];
 
     useEffect(() => {
@@ -192,8 +229,9 @@ const IndexPUC = () => {
                         text: `¿Está seguro de eliminar la cuenta "${accountRef.name}"?`,
                         icon: 'warning',
                         showCancelButton: true,
-                        confirmButtonText: 'Sí, continuar',
+                        showDenyButton: false,
                         cancelButtonText: 'Cancelar',
+                        confirmButtonText: 'Siguiente',
                     }).then((result) => {
                         if (!result.isConfirmed) return;
 
@@ -202,13 +240,25 @@ const IndexPUC = () => {
                             text: 'Ingrese el motivo por el cual elimina esta cuenta PUC:',
                             input: 'textarea',
                             inputPlaceholder: 'Escriba el motivo aquí...',
-                            inputAttributes: { 'aria-label': 'Motivo de eliminación' },
+                            inputAttributes: {
+                                'aria-label': 'Motivo de eliminación',
+                                maxlength: '255',
+                            },
                             showCancelButton: true,
-                            confirmButtonText: 'Eliminar',
                             cancelButtonText: 'Cancelar',
+                            confirmButtonText: 'Eliminar',
                             preConfirm: (reason) => {
                                 if (!reason || reason.trim() === '') {
                                     window.Swal.showValidationMessage('Debe ingresar el motivo de eliminación');
+                                    return false;
+                                }
+                                if (reason.length > 255) {
+                                    window.Swal.showValidationMessage('El motivo no puede superar los 255 caracteres');
+                                    return false;
+                                }
+                                if (!/^[A-Za-z0-9_\-\s]{1,255}$/.test(reason)) {
+                                    window.Swal.showValidationMessage('El motivo solo puede contener letras, números, guiones y espacios');
+                                    return false;
                                 }
                                 return reason;
                             }
@@ -254,7 +304,7 @@ const IndexPUC = () => {
             <div className="card">
                 <h5 className="card-header text-md-start text-center">Catálogo Único de Cuentas (PUC)</h5>
 
-                <AlertPage type={message.type} message={message.message} show={message.show} />
+                <AlertPage type={message.type} message={message.message} show={message.show} onChange={() => setMessage({ message: '', type: '', show: false })} />
 
                 <div className="card-datatable text-nowrap">
                     <DataTableReference
@@ -277,7 +327,7 @@ const IndexPUC = () => {
                     filterInstance={filterInstance}
                     dataTableRef={dataTableRef}
                     accountClasses={ACCOUNT_CLASSES}
-                    hierarchyLevels={HIERARCHY_LEVELS}
+                    levels={LEVELS}
                     accountNatures={ACCOUNT_NATURES}
                     accountStatuses={ACCOUNT_STATUSES}
                 />
@@ -291,7 +341,7 @@ const IndexPUC = () => {
                 dataTableRef={dataTableRef}
                 setMessage={setMessage}
                 accountClasses={ACCOUNT_CLASSES}
-                hierarchyLevels={HIERARCHY_LEVELS}
+                levels={LEVELS}
                 accountNatures={ACCOUNT_NATURES}
             />
 
@@ -303,9 +353,23 @@ const IndexPUC = () => {
                 dataTableRef={dataTableRef}
                 setMessage={setMessage}
                 accountClasses={ACCOUNT_CLASSES}
-                hierarchyLevels={HIERARCHY_LEVELS}
+                levels={LEVELS}
                 accountNatures={ACCOUNT_NATURES}
                 accountStatuses={ACCOUNT_STATUSES}
+            />
+
+            <DropzoneModal
+                modalRef={modalBulkRef}
+                title="Cargue Masivo PUC"
+                uploadUrl={base_url(['api', 'v1', 'chart-of-accounts', 'bulk'])}
+                acceptedFiles=".xlsx,.xls,.csv"
+                maxFiles={1}
+                maxFilesize={5}
+                onSuccess={() => {
+                    dataTableRef?.current?.ajax.reload();
+                    setMessage({ message: 'Cargue masivo completado exitosamente', type: 'success', show: true });
+                    modalBulkInstance?.current?.hide();
+                }}
             />
         </>
     );
