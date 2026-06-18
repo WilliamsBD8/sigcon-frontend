@@ -6,34 +6,15 @@ import CreateCentroCosto from './create';
 import UpdatedCentroCosto from './updated';
 import FilterCentroCosto from './filter';
 import AlertPage from '../../../components/molecules/AlertPage';
+import { useSelector } from 'react-redux';
 
-//
-//
-//
-//
-//
-//A cuántas veces me han sacado del Tenampa
-//Ya bien borracho y con un nudo en la garganta
-//Voy por la calle, cantando mis canciones
-//Y los mariachis, van pisando mis talones
-//Les pedí 20, 30 o cinco mil canciones
-//Y me cantaron Me Caí de la Nube
-//Me revolqué, grité, canté de sentimiento
-//Me recordaron a un amor que yo antes tuve
-//Y en el Tenampa se recuerdan muchas cosas
-//Y los mariachis, son los amos y señores
-//Te tomas cuatro, cinco, 20 o 30 copas
-//Y las canciones me recuerdan sus amores
-//
-//
-//
-//
-
-
-const API_LIST = ['api', 'centros-costo'];
-const API_DELETE = (id) => ['api', 'centros-costo', 'delete', id];
+const API_SEARCH = ['api', 'v1', 'cost-centers', 'search'];
 
 const IndexCentrosCosto = () => {
+
+    const userPermissions = useSelector(state => state.user.user)?.permissions?.filter(p => { return p.code.includes('COST_CENTERS') }) || []; // Permisos del usuario
+    const isAdmin = useSelector(state => state.user.user)?.isAdmin || false; // Verificar si el usuario es admin
+
     const tableRef = useRef(null);
     const dataTableRef = useRef(null);
     const filterRef = useRef(null);
@@ -42,6 +23,8 @@ const IndexCentrosCosto = () => {
     const modalCreateInstance = useRef(null);
     const modalUpdateRef = useRef(null);
     const modalUpdateInstance = useRef(null);
+    const modalViewRef = useRef(null);
+    const modalViewInstance = useRef(null);
     const modalConfirmDeleteRef = useRef(null);
     const modalConfirmDeleteInstance = useRef(null);
     const modalReasonDeleteRef = useRef(null);
@@ -51,16 +34,20 @@ const IndexCentrosCosto = () => {
     const [centroCostoCreate, setCentroCostoCreate] = useState(false);
     const [centroCostoEdit, setCentroCostoEdit] = useState(false);
     const [centroCostoDelete, setCentroCostoDelete] = useState(false);
-    const [centroCostoError, setCentroCostoError] = useState(false);
+    const [centroCostoError, setCentroCostoError] = useState({
+        message: null,
+        show: false,
+        type: 'danger',
+    });
 
     const [search, setSearch] = useState({ value: '', checked: true });
 
     const [centroCosto, setCentroCosto] = useState({
-        id: '',
-        code: '',
-        name: '',
-        description: '',
-        status: '',
+        id: null,
+        code: null,
+        name: null,
+        description: null,
+        status: 'ACTIVE',
         companyId: 79,
     });
 
@@ -68,9 +55,9 @@ const IndexCentrosCosto = () => {
     const [deletionReason, setDeletionReason] = useState('');
 
     const actions = [
-        { key: 'view', icon: 'ri-eye-line', class: 'btn-label-info', title: 'Ver' },
-        { key: 'edit', icon: 'ri-edit-line', class: 'btn-label-primary', title: 'Editar' },
-        { key: 'delete', icon: 'ri-delete-bin-5-line', class: 'btn-label-danger', title: 'Eliminar' },
+        ...(userPermissions.some(p => p.code === 'VIEW_COST_CENTERS' && p.type === 'VIEW') || isAdmin ? [{ key: 'view', icon: 'ri-eye-line', class: 'btn-label-info', title: 'Ver' }] : []),
+        ...(userPermissions.some(p => p.code === 'UPDATE_COST_CENTERS' && p.type === 'UPDATE') || isAdmin ? [{ key: 'edit', icon: 'ri-edit-line', class: 'btn-label-primary', title: 'Editar' }] : []),
+        ...(userPermissions.some(p => p.code === 'DELETE_COST_CENTERS' && p.type === 'DELETE') || isAdmin ? [{ key: 'delete', icon: 'ri-delete-bin-5-line', class: 'btn-label-danger', title: 'Eliminar' }] : []),
     ];
 
     const [columns, setColumns] = useState([
@@ -119,11 +106,11 @@ const IndexCentrosCosto = () => {
         }
         modalCreateInstance.current.show();
         setCentroCosto({
-            id: '',
-            code: '',
-            name: '',
-            description: '',
-            status: '',
+            id: null,
+            code: null,
+            name: null,
+            description: null,
+            status: 'ACTIVE',
             companyId: 79,
         });
     };
@@ -147,20 +134,29 @@ const IndexCentrosCosto = () => {
 
     const onReasonDeleteSubmit = async () => {
         if (!deleteTarget) return;
-        const url = base_url(API_DELETE(deleteTarget.id));
+        const url = base_url(['api', 'v1', 'cost-centers', deleteTarget.id], deletionReason ? { reason: deletionReason } : {});
         try {
-            await fetchHelper.delete(url, { deletionReason }, {}, 500, false);
+            await fetchHelper.delete(url, {}, {}, 500, false);
             dataTableRef?.current?.ajax.reload();
-            modalReasonDeleteInstance.current?.hide();
             setCentroCostoDelete(true);
-            setCentroCostoError(false);
+            setCentroCostoError({
+                message: null,
+                show: false
+            });
             setDeleteTarget(null);
             setDeletionReason('');
         } catch (error) {
             console.error(error);
-            setCentroCostoError(true);
+            setCentroCostoError({
+                message: error.message || error.msg || 'Error al eliminar el centro de costo. Verifique su conexión e intente nuevamente.',
+                show: true,
+                type: 'danger',
+            });
             setCentroCostoDelete(false);
             dataTableRef?.current?.ajax.reload();
+        } finally{
+            modalReasonDeleteInstance.current?.hide();
+            setDeletionReason('');
         }
     };
 
@@ -175,11 +171,11 @@ const IndexCentrosCosto = () => {
                 filterInstance.current.show();
             },
         },
-        {
+        ...(userPermissions.some(p => p.code === 'CREATE_COST_CENTERS' && p.type === 'CREATE') || isAdmin ? [{
             text: '<i class="ri-add-line ri-16px me-sm-2"></i> <span class="d-none d-sm-inline-block">Agregar</span>',
             className: 'btn rounded-pill btn-primary waves-effect mx-2 my-2',
             action: openModalCreate,
-        },
+        }] : []),
     ];
 
     useEffect(() => {
@@ -204,10 +200,10 @@ const IndexCentrosCosto = () => {
                         status: row.status ?? '',
                         companyId: row.companyId ?? 79,
                     });
-                    if (!modalUpdateInstance.current) {
-                        modalUpdateInstance.current = new window.bootstrap.Modal(modalUpdateRef.current);
+                    if (!modalViewInstance.current) {
+                        modalViewInstance.current = new window.bootstrap.Modal(modalViewRef.current);
                     }
-                    modalUpdateInstance.current.show();
+                    modalViewInstance.current.show();
                     break;
                 }
                 case 'edit': {
@@ -243,13 +239,17 @@ const IndexCentrosCosto = () => {
         <>
             <div className="card">
                 <h5 className="card-header text-md-start text-center">Centro de costos</h5>
-                <AlertPage type="success" message="Centro de Costo creado exitosamente" show={centroCostoCreate} onChange={() => setCentroCostoCreate(false)} />
+                <AlertPage type="success" message={"Centro de Costo creado exitosamente"} show={centroCostoCreate} onChange={() => setCentroCostoCreate(false)} />
                 <AlertPage type="success" message="Centro de Costo actualizado exitosamente" show={centroCostoEdit} onChange={() => setCentroCostoEdit(false)} />
                 <AlertPage type="success" message="Centro de Costo eliminado/inactivado exitosamente" show={centroCostoDelete} onChange={() => setCentroCostoDelete(false)} />
-                <AlertPage type="danger" message="Error al eliminar el centro de costo. Verifique su conexión e intente nuevamente." show={centroCostoError} onChange={() => setCentroCostoError(false)} />
+                <AlertPage type="danger" message={centroCostoError.message} show={centroCostoError.show} onChange={() => setCentroCostoError({
+                    message: null,
+                    show: false,
+                    type: 'danger',
+                })} />
                 <div className="card-datatable text-nowrap">
                     <DataTableReference
-                        url_api={API_LIST}
+                        url_api={API_SEARCH}
                         columns={columns}
                         tableRef={tableRef}
                         dataTableRef={dataTableRef}
@@ -276,15 +276,26 @@ const IndexCentrosCosto = () => {
             />
 
             <UpdatedCentroCosto
+                modalRef={modalViewRef}
+                modalInstance={modalViewInstance}
+                centroCosto={centroCosto}
+                setCentroCosto={setCentroCosto}
+                dataTableRef={dataTableRef}
+                setCentroCostoEdit={setCentroCostoEdit}
+                allData={data}
+                readOnly
+            />
+
+            <UpdatedCentroCosto
                 modalRef={modalUpdateRef}
                 modalInstance={modalUpdateInstance}
                 centroCosto={centroCosto}
                 setCentroCosto={setCentroCosto}
                 dataTableRef={dataTableRef}
                 setCentroCostoEdit={setCentroCostoEdit}
+                allData={data}
             />
 
-            {/* Modal 1: Confirmación de eliminación */}
             <div className="modal fade" ref={modalConfirmDeleteRef} tabIndex={-1} aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">
@@ -306,7 +317,6 @@ const IndexCentrosCosto = () => {
                 </div>
             </div>
 
-            {/* Modal 2: Motivo de eliminación */}
             <div className="modal fade" ref={modalReasonDeleteRef} tabIndex={-1} aria-hidden="true">
                 <div className="modal-dialog modal-dialog-centered" role="document">
                     <div className="modal-content">

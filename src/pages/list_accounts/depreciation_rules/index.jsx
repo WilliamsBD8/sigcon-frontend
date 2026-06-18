@@ -8,8 +8,12 @@ import { base_url } from "../../../utils/functions";
 import { fetchHelper } from "../../../utils/fetch";
 import AlertPage from '../../../components/molecules/AlertPage';
 import FilterDepreciationRule from "./filter";
+import { useSelector } from 'react-redux';
 
 const IndexDepreciationRules = () => {
+
+    const userPermissions = useSelector(state => state.user.user)?.permissions?.filter(p => {return p.code.includes('DEPRECIATION_RULE')})|| []; // Permisos del usuario
+    const isAdmin = useSelector(state => state.user.user)?.isAdmin || false; // Verificar si el usuario es admin
 
     const tableRef = useRef(null);
     const dataTableRef = useRef(null);
@@ -45,13 +49,16 @@ const IndexDepreciationRules = () => {
         usefulLife: '',
         residualValue: '',
         effectiveDate: '',
-        description: '',
+        calculationBase: '',
+        parameters: '',
+        exception: '',
+        applicableNorm: '',
         status: 'ACTIVE',
     };
 
     const [rule, setRule] = useState(emptyRule);
 
-    const url = ['depreciationRules', 'datatable'];
+    const url = ['api', 'v1', 'depreciation-rules', 'search'];
 
     const DEPRECIATION_TYPE_LABELS = {
         LINEAR: 'Lineal',
@@ -62,23 +69,23 @@ const IndexDepreciationRules = () => {
     };
 
     const actions = [
-        { key: 'edit', icon: 'ri-edit-line', class: 'btn-label-primary', title: 'Editar' },
-        { key: 'delete', icon: 'ri-delete-bin-5-line', class: 'btn-label-danger', title: 'Eliminar' },
+        ...(userPermissions.some(p => p.code === 'UPDATE_DEPRECIATION_RULE' && p.type === 'UPDATE') || isAdmin ? [{ key: 'edit', icon: 'ri-edit-line', class: 'btn-label-primary', title: 'Editar' }] : []),
+        ...(userPermissions.some(p => p.code === 'DELETE_DEPRECIATION_RULE' && p.type === 'DELETE') || isAdmin ? [{ key: 'delete', icon: 'ri-delete-bin-5-line', class: 'btn-label-danger', title: 'Eliminar' }] : []),
     ];
 
     const columns = [
         { title: 'ID', data: 'id', searchable: false },
         { title: 'Nombre', data: 'name', name: 'name' },
         {
-            title: 'Tipo de depreciación', data: 'depreciationType', name: 'depreciationType',
+            title: 'Tipo de depreciación', data: 'depretationType', name: 'depreciationType',
             render: (val) => DEPRECIATION_TYPE_LABELS[val] ?? val ?? '-'
         },
-        { title: 'Cuenta contable', data: 'accountName', name: 'accountName', render: (val) => val ?? '-' },
+        { title: 'Cuenta contable', data: 'accountingAccountDTO.customName', name: 'accountName', render: (val) => val ?? '-' },
         {
-            title: 'Tasa (%)', data: 'depreciationRate', name: 'depreciationRate',
+            title: 'Tasa (%)', data: 'depretationRate', name: 'depreciationRate',
             render: (val) => val != null ? `${Number(val).toFixed(2)}%` : '-'
         },
-        { title: 'Vida útil (años)', data: 'usefulLife', name: 'usefulLife', render: (val) => val ?? '-' },
+        { title: 'Vida útil (años)', data: 'usefulLifeYears', name: 'usefulLife', render: (val) => val ?? '-' },
         {
             title: 'Valor residual', data: 'residualValue', name: 'residualValue',
             render: (val) => val != null ? Number(val).toFixed(2) : '-'
@@ -133,11 +140,11 @@ const IndexDepreciationRules = () => {
                 filterInstance.current.show();
             }
         },
-        {
+        ...(userPermissions.some(p => p.code === 'CREATE_DEPRECIATION_RULE' && p.type === 'CREATE') || isAdmin ? [{
             text: '<i class="ri-add-line ri-16px me-sm-2"></i> <span class="d-none d-sm-inline-block">Crear Regla de Depreciación</span>',
             className: 'btn rounded-pill btn-primary waves-effect mx-2 my-2',
             action: function () { openModalCreate(); }
-        },
+        }] : []),
     ];
 
     useEffect(() => {
@@ -165,14 +172,17 @@ const IndexDepreciationRules = () => {
                     setRule({
                         id: ruleRef.id ?? '',
                         name: ruleRef.name ?? '',
-                        depreciationType: ruleRef.depreciationType ?? '',
+                        depretationType: ruleRef.depretationType ?? '',
                         accountId: ruleRef.accountId ?? '',
-                        accountName: ruleRef.accountName ?? '',
-                        depreciationRate: ruleRef.depreciationRate ?? '',
-                        usefulLife: ruleRef.usefulLife ?? '',
+                        accountName: ruleRef.accountingAccountDTO.customName ?? '',
+                        depretationRate: ruleRef.depretationRate ?? '',
+                        usefulLifeYears: ruleRef.usefulLifeYears ?? '',
                         residualValue: ruleRef.residualValue ?? '',
                         effectiveDate: ruleRef.effectiveDate ?? '',
-                        description: ruleRef.description ?? '',
+                        calculationBase: ruleRef.descriptionStructured?.calculationBase ?? '',
+                        parameters: ruleRef.descriptionStructured?.parameters ?? '',
+                        exception: ruleRef.descriptionStructured?.exception ?? '',
+                        applicableNorm: ruleRef.descriptionStructured?.applicableNorm ?? '',
                         status: ruleRef.status ?? 'ACTIVE',
                     });
                     setClickEdit(true);
@@ -210,8 +220,8 @@ const IndexDepreciationRules = () => {
                             if (!motivo.isConfirmed) return;
 
                             try {
-                                const deleteUrl = base_url(['depreciationRules', id]);
-                                await fetchHelper.delete(deleteUrl, { deletionReason: motivo.value }, {}, 500, false);
+                                const deleteUrl = base_url(['api/v1/depreciation-rules', 'delete', id], { reason: motivo.value });
+                                await fetchHelper.delete(deleteUrl, {}, {}, 500, false);
                                 dataTableRef?.current?.ajax.reload();
                                 setRuleDelete(true);
                             } catch (error) {
@@ -244,9 +254,9 @@ const IndexDepreciationRules = () => {
             <div className="card">
                 <h5 className="card-header text-md-start text-center">Reglas de Depreciación</h5>
 
-                <AlertPage type="success" message="La regla de depreciación ha sido creada exitosamente." show={ruleCreate} />
-                <AlertPage type="success" message="La regla de depreciación fue actualizada exitosamente." show={ruleEdit} />
-                <AlertPage type="success" message="La regla de depreciación ha sido eliminada exitosamente." show={ruleDelete} />
+                <AlertPage type="success" message="La regla de depreciación ha sido creada exitosamente." show={ruleCreate} onChange={() => setRuleCreate(false)} />
+                <AlertPage type="success" message="La regla de depreciación fue actualizada exitosamente." show={ruleEdit} onChange={() => setRuleEdit(false)} />
+                <AlertPage type="success" message="La regla de depreciación ha sido eliminada exitosamente." show={ruleDelete} onChange={() => setRuleDelete(false)} />
 
                 <div className="card-datatable text-nowrap">
                     <DataTableReference
